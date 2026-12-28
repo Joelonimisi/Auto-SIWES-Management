@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ApplyPanel } from "@/components/apply-panel";
 import { SampleBadge, SampleDataNotice, VerifiedBadge } from "@/components/badges";
 import { formatDate, formatStipend, workModeLabel } from "@/lib/format";
 import { getPlacementBySlug } from "@/lib/placements";
@@ -106,7 +107,7 @@ export default async function PlacementDetailPage({
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-base leading-7 text-neutral-700">
               <li>Apply here with your CV and school placement letter.</li>
               <li>The organisation reviews applications and shortlists candidates.</li>
-              <li>Shortlisted students are invited to interview; you will see every status change in your tracker and by email.</li>
+              <li>Shortlisted students are invited to interview; you will see every status change in your tracker and notifications.</li>
               <li>Accepted students receive confirmation here — no payment is required at any step.</li>
             </ol>
           </section>
@@ -124,17 +125,7 @@ export default async function PlacementDetailPage({
               ))}
             </dl>
 
-            <Link
-              href="/signup"
-              className="mt-6 block rounded-lg bg-emerald-800 px-5 py-3 text-center text-base font-semibold text-white transition-colors hover:bg-emerald-900"
-            >
-              Create account to apply
-            </Link>
-            <p className="mt-3 text-center text-xs leading-5 text-neutral-500">
-              {placement.isSample
-                ? "Applications open when real verified listings go live. This is a sample listing — there is nothing to apply to yet."
-                : "Online applications are opening soon. Create an account so your documents are ready."}
-            </p>
+            <ApplyPanel placement={placement} />
 
             <div className="mt-6 border-t border-neutral-100 pt-4 text-sm leading-6 text-neutral-600">
               <p className="font-medium text-emerald-900">

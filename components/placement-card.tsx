@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SampleBadge, VerifiedBadge } from "./badges";
+import { SavePlacementButton } from "./save-placement-button";
 import { formatDate, formatStipend, workModeLabel } from "@/lib/format";
 import type { Placement } from "@/lib/types";
 
@@ -55,9 +56,12 @@ export function PlacementCard({ placement }: { placement: Placement }) {
       </ul>
 
       <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4">
-        <p className="text-xs text-neutral-500">
-          Last confirmed {formatDate(placement.lastConfirmedAt)}
-        </p>
+        <div>
+          <p className="text-xs text-neutral-500">
+            Last confirmed {formatDate(placement.lastConfirmedAt)}
+          </p>
+          <SavePlacementButton placementId={placement.id} placementSlug={placement.slug} />
+        </div>
         <Link
           href={`/placements/${placement.slug}`}
           className="text-sm font-semibold text-emerald-800 hover:text-emerald-900"

@@ -7,6 +7,7 @@ import { CompanyForm, companyToInput } from "@/components/company-form";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormNotice } from "@/components/form-fields";
 import { RequireRole } from "@/components/require-role";
+import { companyNavItems } from "@/components/student-nav";
 import { useAuth } from "@/lib/auth";
 import {
   getMyCompany,
@@ -43,12 +44,7 @@ function CompanyProfile() {
     };
   }, [supabase, profile]);
 
-  const navItems = [
-    { label: "Overview", href: "/company/dashboard" },
-    { label: "Post a placement", href: "/company/placements/new" },
-    { label: "Company profile", href: "/company/profile", active: true },
-    { label: "Applicants", comingIn: "Week 3" },
-  ];
+  const navItems = companyNavItems("profile");
 
   return (
     <DashboardShell

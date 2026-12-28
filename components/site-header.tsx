@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { dashboardPathForRole, useAuth } from "@/lib/auth";
-import { useState } from "react";
+import { getUnreadNotificationCount } from "@/lib/student";
+import { useEffect, useState } from "react";
 
 const NAV_LINKS = [
   { href: "/placements", label: "Placements" },
@@ -15,7 +16,24 @@ const NAV_LINKS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const router = useRouter();
-  const { loading, user, profile, signOut } = useAuth();
+  const { loading, supabase, user, profile, signOut } = useAuth();
+  const [unread, setUnread] = useState(0);
+
+  useEffect(() => {
+    if (!supabase || !profile || profile.role === "admin") return;
+    let cancelled = false;
+    getUnreadNotificationCount(supabase, profile.id).then((count) => {
+      if (!cancelled) setUnread(count);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [supabase, profile, pathname]);
+
+  const notificationsHref =
+    profile?.role === "company"
+      ? "/company/notifications"
+      : "/dashboard/notifications";
   const [menuOpen, setMenuOpen] = useState(false);
 
   async function handleSignOut() {
@@ -56,6 +74,20 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 md:flex">
           {!loading && user && profile ? (
             <>
+              {profile.role !== "admin" && (
+                <Link
+                  href={notificationsHref}
+                  className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+                  aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+                >
+                  Notifications
+                  {unread > 0 && (
+                    <span className="ml-1.5 rounded-full bg-emerald-800 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                      {unread}
+                    </span>
+                  )}
+                </Link>
+              )}
               <Link
                 href={dashboardPathForRole(profile.role)}
                 className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
@@ -135,6 +167,22 @@ export function SiteHeader() {
                 </Link>
               </li>
             ))}
+            {!loading && user && profile && profile.role !== "admin" && (
+              <li>
+                <Link
+                  href={notificationsHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-md px-3 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
+                >
+                  Notifications
+                  {unread > 0 && (
+                    <span className="ml-1.5 rounded-full bg-emerald-800 px-1.5 py-0.5 text-[11px] font-bold text-white">
+                      {unread}
+                    </span>
+                  )}
+                </Link>
+              </li>
+            )}
             <li className="flex gap-2 pt-2">
               {!loading && user && profile ? (
                 <>

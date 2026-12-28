@@ -1,4 +1,9 @@
-import type { PlacementStatus, VerificationStatus } from "@/lib/types";
+import {
+  APPLICATION_STATUS_LABELS,
+  type ApplicationStatus,
+  type PlacementStatus,
+  type VerificationStatus,
+} from "@/lib/types";
 
 export function VerifiedBadge({ status }: { status: VerificationStatus }) {
   if (status === "verified") {
@@ -88,6 +93,26 @@ export function PlacementStatusBadge({ status }: { status: PlacementStatus }) {
       className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${styles[status]}`}
     >
       {PLACEMENT_STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+
+export function ApplicationStatusBadge({ status }: { status: ApplicationStatus }) {
+  const styles: Record<ApplicationStatus, string> = {
+    applied: "bg-sky-50 text-sky-800 ring-sky-200",
+    under_review: "bg-amber-50 text-amber-800 ring-amber-200",
+    shortlisted: "bg-violet-50 text-violet-800 ring-violet-200",
+    interview: "bg-violet-50 text-violet-800 ring-violet-200",
+    accepted: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    rejected: "bg-red-50 text-red-800 ring-red-200",
+    withdrawn: "bg-neutral-100 text-neutral-500 ring-neutral-300",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${styles[status]}`}
+    >
+      {APPLICATION_STATUS_LABELS[status]}
     </span>
   );
 }

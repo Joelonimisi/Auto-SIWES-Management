@@ -10,6 +10,7 @@ import { CompanyForm } from "@/components/company-form";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { FormError, FormNotice, primaryButtonClasses } from "@/components/form-fields";
 import { RequireRole } from "@/components/require-role";
+import { companyNavItems } from "@/components/student-nav";
 import { useAuth } from "@/lib/auth";
 import {
   createCompany,
@@ -101,12 +102,7 @@ function CompanyDashboard() {
     await load();
   }
 
-  const navItems = [
-    { label: "Overview", href: "/company/dashboard", active: true },
-    { label: "Post a placement", href: "/company/placements/new" },
-    { label: "Company profile", href: "/company/profile" },
-    { label: "Applicants", comingIn: "Week 3" },
-  ];
+  const navItems = companyNavItems("overview");
 
   if (loading) {
     return (
@@ -158,7 +154,7 @@ function CompanyDashboard() {
   return (
     <DashboardShell
       title={company.name}
-      description="Post placements, track their review status, and keep your organisation profile current. Applicant review arrives in Week 3."
+      description="Post placements, review applicants, and keep your organisation profile current."
       navItems={navItems}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -250,6 +246,12 @@ function CompanyDashboard() {
                         className="font-semibold text-emerald-800 hover:text-emerald-900"
                       >
                         Edit
+                      </Link>
+                      <Link
+                        href={`/company/placements/${placement.id}/applicants`}
+                        className="font-semibold text-emerald-800 hover:text-emerald-900"
+                      >
+                        Applicants
                       </Link>
                       {(placement.status === "draft" ||
                         placement.status === "rejected") && (

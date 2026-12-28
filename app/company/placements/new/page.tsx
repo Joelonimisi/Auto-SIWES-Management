@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/dashboard-shell";
 import { PlacementForm } from "@/components/placement-form";
 import { RequireRole } from "@/components/require-role";
+import { companyNavItems } from "@/components/student-nav";
 import { useAuth } from "@/lib/auth";
 import {
   createPlacement,
@@ -42,12 +43,7 @@ function NewPlacement() {
     };
   }, [supabase, profile]);
 
-  const navItems = [
-    { label: "Overview", href: "/company/dashboard" },
-    { label: "Post a placement", href: "/company/placements/new", active: true },
-    { label: "Company profile", href: "/company/profile" },
-    { label: "Applicants", comingIn: "Week 3" },
-  ];
+  const navItems = companyNavItems("post");
 
   return (
     <DashboardShell

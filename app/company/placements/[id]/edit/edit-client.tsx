@@ -10,6 +10,7 @@ import {
   placementToFormValues,
 } from "@/components/placement-form";
 import { RequireRole } from "@/components/require-role";
+import { companyNavItems } from "@/components/student-nav";
 import { useAuth } from "@/lib/auth";
 import {
   getMyCompany,
@@ -59,12 +60,7 @@ function EditPlacement({ placementId }: { placementId: string }) {
     };
   }, [supabase, profile, placementId]);
 
-  const navItems = [
-    { label: "Overview", href: "/company/dashboard" },
-    { label: "Post a placement", href: "/company/placements/new" },
-    { label: "Company profile", href: "/company/profile" },
-    { label: "Applicants", comingIn: "Week 3" },
-  ];
+  const navItems = companyNavItems("overview");
 
   return (
     <DashboardShell
