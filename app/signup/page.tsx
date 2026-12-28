@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { AuthNotConnectedNotice } from "@/components/auth-notice";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { ensureProfile } from "@/lib/profile";
 import type { UserRole } from "@/lib/types";
 
 type SignupRole = Extract<UserRole, "student" | "company">;
@@ -43,15 +44,26 @@ export default function SignupPage() {
       password,
       options: { data: { full_name: fullName, role } },
     });
-    setSubmitting(false);
 
     if (signUpError) {
+      setSubmitting(false);
       setError(signUpError.message);
       return;
     }
-    if (data.session) {
+    if (data.session && data.user) {
+      // Create the profiles row now; the 0002 DB trigger also does this,
+      // and login backstops the email-confirmation path.
+      const { error: profileError } = await ensureProfile(supabase, data.user);
+      setSubmitting(false);
+      if (profileError) {
+        setError(
+          `Account created, but your profile could not be set up (${profileError}). Log in to finish setup.`,
+        );
+        return;
+      }
       router.push(role === "company" ? "/company/dashboard" : "/dashboard");
     } else {
+      setSubmitting(false);
       setNotice("Account created. Check your email to confirm your address, then log in.");
     }
   }

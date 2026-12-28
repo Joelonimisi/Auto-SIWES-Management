@@ -20,15 +20,29 @@ verified listings, then widen Nigeria-wide. Full plan: [`MVP_PLAN.md`](./MVP_PLA
   Row Level Security.
 - **Vercel** — hosting (later; nothing is deployed yet).
 
-## Status: Week 1 — foundation
+## Status: Week 1 foundation + live Supabase connected (2026-12-28)
+
+The live Supabase project (`auto-siwes-management`) is connected:
+`0001_init.sql` and `seed.sql` were applied on 2026-12-28, and the public
+pages read from the database through `lib/placements.ts` (anon/publishable
+key, RLS applies). Verified live: 6 approved placements from 6 verified
+companies are publicly visible; the 2 pending sample companies and their
+placements are correctly hidden by RLS and their detail URLs 404.
 
 Built:
 
 - Landing page, placements list with working search/filter (state, course,
-  stipend, verified-only, sorting), and placement detail pages.
+  stipend, verified-only, sorting), and placement detail pages — all backed
+  by live Supabase data when `.env.local` is set, with an automatic fallback
+  to the fictional seed data when env vars are absent or the fetch fails
+  (the data source is logged server-side as `[placements] source=...`).
+  Only approved, unexpired placements from verified companies ever render
+  publicly, from either source.
 - Login and signup pages with student/company role choice, wired to Supabase
-  Auth. They activate once Supabase env vars are set; until then they show an
-  honest "accounts open soon" notice.
+  Auth. A `profiles` row is created on signup/login (`lib/profile.ts`);
+  [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql)
+  adds the equivalent database trigger and still needs to be run once in
+  the Supabase SQL editor.
 - Student / company / admin dashboard shells with clearly-labelled sample
   previews and Week 2–3 placeholders.
 - Full database schema with RLS: [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql),
@@ -36,8 +50,11 @@ Built:
 - Supabase client helpers (`lib/supabase/`) that degrade gracefully when env
   vars are absent — the app builds and runs with no `.env` at all.
 
-**All listings currently shown are fictional sample data**, labelled as such
-on every page. They are replaced by real verified placements before launch.
+**The listings currently in the database are fictional sample data**
+(descriptions begin "Sample listing."), labelled as such on every page via
+an `isSample` flag detected at mapping time — the labelling switches itself
+off once real listings replace them. Delete the seed rows before launch;
+never present them as real placements.
 
 Roadmap (from `MVP_PLAN.md`):
 
@@ -55,8 +72,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. No environment variables are needed for the
-Week 1 sample-data experience.
+Open http://localhost:3000. With `.env.local` present (see below) the
+public pages read live Supabase data; without it they fall back to the
+fictional seed data, so the app still builds and runs offline.
 
 Other scripts:
 
@@ -67,25 +85,36 @@ npm run lint       # ESLint
 npm run typecheck  # tsc --noEmit
 ```
 
-## Connect Supabase
+## Supabase connection
+
+Already done for the live project on 2026-12-28: project created,
+`0001_init.sql` + `seed.sql` applied, `.env.local` written locally
+(gitignored, never commit it). One step remains: run
+[`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql)
+once in the SQL editor so every new auth user gets a `profiles` row at the
+database level (the app backstops this on signup/login meanwhile).
+
+To recreate from scratch:
 
 1. Create a project at [supabase.com](https://supabase.com) (free tier is fine).
 2. In the Supabase dashboard, open **SQL Editor** and run
-   [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql).
-   This creates all tables, enums, indexes, RLS policies, guard triggers, and
-   the private `student-documents` storage bucket.
+   [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql),
+   then [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql).
+   This creates all tables, enums, indexes, RLS policies, guard triggers,
+   the private `student-documents` storage bucket, and the profile trigger.
 3. (Optional, for sample data in the database) run
    [`supabase/seed.sql`](./supabase/seed.sql). Delete those rows before launch.
 4. Copy `.env.example` to `.env.local` and fill in the values from
-   **Project Settings → API**:
+   **Project Settings → API Keys**:
 
    | Variable | Where it is used |
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Browser + server Supabase clients |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server clients (RLS protects data) |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Bypasses RLS — never expose to the browser or commit it. |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable/anon key. Browser + server clients (RLS protects data) |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Server only, optional for now. Bypasses RLS — never expose to the browser or commit it. |
 
-5. Restart `npm run dev`. Signup/login now work against Supabase Auth.
+5. Restart `npm run dev`. Public pages read live data; signup/login work
+   against Supabase Auth.
 
 To make yourself admin after signing up, run in the SQL editor (replace the
 email):
@@ -95,8 +124,8 @@ update public.profiles set role = 'admin'
 where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-Note: profile rows are created by the Week 2 auth flow; until then this is
-for when that lands.
+Sign up first, then log in once (that guarantees your `profiles` row
+exists), then run the SQL above.
 
 ## Project structure
 
@@ -111,12 +140,16 @@ app/                  Routes (App Router)
 components/           Header, footer, placement card, badges, dashboard shell
 lib/
   types.ts            Domain types mirroring the SQL schema
-  seed-data.ts        Fictional sample listings (Week 1 UI data)
+  placements.ts       Server data layer: live Supabase reads, seed fallback
+  profile.ts          Ensures a profiles row exists after signup/login
+  seed-data.ts        Fictional sample listings (offline fallback data)
   format.ts           Stipend/date/work-mode formatting
   supabase/           Config + browser/server/service-role client helpers
 supabase/
   migrations/0001_init.sql   Schema + RLS + storage bucket
+  migrations/0002_auth_profile_trigger.sql  profiles row on signup
   seed.sql                   Sample data matching lib/seed-data.ts
+proxy.ts              Real 404 status for unknown/hidden placement slugs
 MVP_PLAN.md           The full MVP plan this build follows
 ```
 

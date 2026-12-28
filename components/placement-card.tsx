@@ -8,7 +8,7 @@ export function PlacementCard({ placement }: { placement: Placement }) {
     <article className="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 transition-shadow hover:shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
         <VerifiedBadge status={placement.company.verificationStatus} />
-        <SampleBadge />
+        {placement.isSample && <SampleBadge />}
       </div>
 
       <h3 className="mt-3 text-base font-semibold leading-snug text-neutral-900">

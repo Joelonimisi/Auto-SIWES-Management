@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SampleDataNotice } from "@/components/badges";
 import { PlacementsBrowser } from "@/components/placements-browser";
+import { getPlacements } from "@/lib/placements";
 
 export const metadata: Metadata = {
   title: "SIWES placements",
@@ -22,8 +23,6 @@ export default function PlacementsPage({
         Students never pay for placement — report any listing that asks for money.
       </p>
 
-      <SampleDataNotice className="mt-6" />
-
       <div className="mt-6">
         <Suspense fallback={<PlacementsLoading />}>
           <PlacementsResults searchParams={searchParams} />
@@ -38,8 +37,16 @@ async function PlacementsResults({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
-  const { q } = await searchParams;
-  return <PlacementsBrowser initialQuery={q ?? ""} />;
+  const [{ q }, { placements, hasSampleData }] = await Promise.all([
+    searchParams,
+    getPlacements(),
+  ]);
+  return (
+    <>
+      {hasSampleData && <SampleDataNotice className="mb-6" />}
+      <PlacementsBrowser placements={placements} initialQuery={q ?? ""} />
+    </>
+  );
 }
 
 function PlacementsLoading() {

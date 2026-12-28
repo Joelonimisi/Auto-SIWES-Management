@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { PlacementCard } from "./placement-card";
-import { seedCourses, seedPlacements, seedStates } from "@/lib/seed-data";
+import type { Placement } from "@/lib/types";
 
 type StipendFilter = "any" | "paid" | "unpaid";
 type SortOrder = "deadline" | "stipend-desc" | "slots-desc";
@@ -11,7 +11,22 @@ const inputClasses =
   "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm text-neutral-900 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100";
 const labelClasses = "block text-xs font-semibold uppercase tracking-wide text-neutral-500";
 
-export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string }) {
+export function PlacementsBrowser({
+  placements,
+  initialQuery = "",
+}: {
+  placements: Placement[];
+  initialQuery?: string;
+}) {
+  const states = useMemo(
+    () => Array.from(new Set(placements.map((p) => p.state))).sort(),
+    [placements],
+  );
+  const courses = useMemo(
+    () => Array.from(new Set(placements.flatMap((p) => p.courses))).sort(),
+    [placements],
+  );
+  const hasSampleData = placements.some((p) => p.isSample);
   const [query, setQuery] = useState(initialQuery);
   const [state, setState] = useState("any");
   const [course, setCourse] = useState("any");
@@ -21,7 +36,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const filtered = seedPlacements.filter((placement) => {
+    const filtered = placements.filter((placement) => {
       if (state !== "any" && placement.state !== state) return false;
       if (course !== "any" && !placement.courses.includes(course)) return false;
       if (stipend === "paid" && placement.stipendType !== "paid") return false;
@@ -55,7 +70,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
           return a.deadline.localeCompare(b.deadline);
       }
     });
-  }, [query, state, course, stipend, verifiedOnly, sort]);
+  }, [placements, query, state, course, stipend, verifiedOnly, sort]);
 
   const hasActiveFilters =
     query.trim() !== "" ||
@@ -100,7 +115,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
               className={`${inputClasses} mt-1.5`}
             >
               <option value="any">All states</option>
-              {seedStates.map((s) => (
+              {states.map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -118,7 +133,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
               className={`${inputClasses} mt-1.5`}
             >
               <option value="any">All courses</option>
-              {seedCourses.map((c) => (
+              {courses.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
@@ -180,7 +195,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
 
       <p className="mt-6 text-sm text-neutral-600" role="status">
         {results.length} {results.length === 1 ? "placement" : "placements"} found
-        <span className="text-neutral-500"> (sample data)</span>
+        {hasSampleData && <span className="text-neutral-500"> (sample data)</span>}
       </p>
 
       {results.length > 0 ? (
@@ -196,7 +211,7 @@ export function PlacementsBrowser({ initialQuery = "" }: { initialQuery?: string
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-neutral-600">
             Try a different state or course, or clear the filters to see every
-            sample placement.
+            placement.
           </p>
           <button
             type="button"

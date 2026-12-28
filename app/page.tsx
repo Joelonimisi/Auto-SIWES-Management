@@ -1,11 +1,8 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { SampleDataNotice } from "@/components/badges";
 import { PlacementCard } from "@/components/placement-card";
-import { seedPlacements } from "@/lib/seed-data";
-
-const featured = seedPlacements
-  .filter((p) => p.company.verificationStatus === "verified")
-  .slice(0, 3);
+import { getPlacements } from "@/lib/placements";
 
 const HOW_IT_WORKS = [
   {
@@ -101,7 +98,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Featured placements (sample data) */}
+      {/* Featured placements */}
       <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -109,7 +106,7 @@ export default function HomePage() {
               Featured placements
             </h2>
             <p className="mt-1 text-sm text-neutral-600">
-              A preview of how listings will look once real verified placements are live.
+              Verified placements with deadlines and stipends stated up front.
             </p>
           </div>
           <Link
@@ -120,13 +117,9 @@ export default function HomePage() {
           </Link>
         </div>
 
-        <SampleDataNotice className="mt-6" />
-
-        <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {featured.map((placement) => (
-            <PlacementCard key={placement.id} placement={placement} />
-          ))}
-        </div>
+        <Suspense fallback={<FeaturedLoading />}>
+          <FeaturedPlacements />
+        </Suspense>
       </section>
 
       {/* How it works */}
@@ -200,6 +193,45 @@ export default function HomePage() {
         </div>
       </section>
     </>
+  );
+}
+
+async function FeaturedPlacements() {
+  const { placements, hasSampleData } = await getPlacements();
+  const featured = placements
+    .filter((p) => p.company.verificationStatus === "verified")
+    .slice(0, 3);
+  return (
+    <>
+      {hasSampleData && (
+        <>
+          <p className="mt-4 text-sm text-neutral-600">
+            A preview of how listings will look once real verified placements
+            are live.
+          </p>
+          <SampleDataNotice className="mt-4" />
+        </>
+      )}
+      <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {featured.map((placement) => (
+          <PlacementCard key={placement.id} placement={placement} />
+        ))}
+      </div>
+    </>
+  );
+}
+
+function FeaturedLoading() {
+  return (
+    <div
+      aria-busy="true"
+      aria-label="Loading placements"
+      className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3"
+    >
+      {[0, 1, 2].map((index) => (
+        <div key={index} className="h-64 rounded-xl border border-neutral-200 bg-white" />
+      ))}
+    </div>
   );
 }
 

@@ -24,6 +24,10 @@ export const metadata: Metadata = {
     "Find verified SIWES placements, apply with your documents, and track your application to acceptance. Students never pay for placement.",
 };
 
+// Detail pages must be able to return a real 404 status, which requires
+// blocking rendering rather than a streamed shell (see placements/[slug]).
+export const instant = false;
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html

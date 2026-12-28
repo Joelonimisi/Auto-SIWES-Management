@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { AuthNotConnectedNotice } from "@/components/auth-notice";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createBrowserSupabaseClient } from "@/lib/supabase/client";
+import { ensureProfile } from "@/lib/profile";
 
 const inputClasses =
   "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100";
@@ -37,15 +38,22 @@ export default function LoginPage() {
       email,
       password,
     });
-    setSubmitting(false);
 
-    if (signInError) {
-      setError(signInError.message);
+    if (signInError || !data.user) {
+      setSubmitting(false);
+      setError(signInError?.message ?? "Login failed. Please try again.");
       return;
     }
-    // Role routing: Week 2 reads the role from the profiles table; until then
-    // the signup metadata carries it.
-    const role = data.user?.user_metadata?.role;
+    // Make sure the profiles row exists (email-confirmation signups get
+    // theirs here) and route by the role stored on it.
+    const { role, error: profileError } = await ensureProfile(supabase, data.user);
+    setSubmitting(false);
+    if (profileError) {
+      setError(
+        `You are logged in, but your profile could not be loaded (${profileError}). Please try again.`,
+      );
+      return;
+    }
     if (role === "company") router.push("/company/dashboard");
     else if (role === "admin") router.push("/admin");
     else router.push("/dashboard");

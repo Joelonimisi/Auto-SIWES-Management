@@ -96,6 +96,13 @@ export interface Placement {
   deadline: string;
   status: PlacementStatus;
   courses: string[];
+  /**
+   * True for the fictional seed listings (detected from the "Sample listing."
+   * description prefix when mapped from the database). Sample labelling in
+   * the UI keys off this flag, so it disappears automatically once real
+   * listings replace the seed rows.
+   */
+  isSample: boolean;
   /** ISO date string of the last time admin/company confirmed this listing. */
   lastConfirmedAt: string;
 }

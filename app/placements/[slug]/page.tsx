@@ -3,11 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SampleBadge, SampleDataNotice, VerifiedBadge } from "@/components/badges";
 import { formatDate, formatStipend, workModeLabel } from "@/lib/format";
-import { getSeedPlacement, seedPlacements } from "@/lib/seed-data";
-
-export function generateStaticParams() {
-  return seedPlacements.map((placement) => ({ slug: placement.slug }));
-}
+import { getPlacementBySlug } from "@/lib/placements";
 
 export async function generateMetadata({
   params,
@@ -15,13 +11,17 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const placement = getSeedPlacement(slug);
-  if (!placement) return { title: "Placement not found" };
+  const placement = await getPlacementBySlug(slug);
+  if (!placement) notFound();
   return {
     title: `${placement.title} at ${placement.company.name}`,
     description: placement.description,
   };
 }
+
+// Blocking route: the placement lookup decides 200 vs 404, so it must
+// finish before the response starts (streaming would send 200 + 404 UI).
+export const instant = false;
 
 export default async function PlacementDetailPage({
   params,
@@ -29,7 +29,7 @@ export default async function PlacementDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const placement = getSeedPlacement(slug);
+  const placement = await getPlacementBySlug(slug);
   if (!placement) notFound();
 
   const facts = [
@@ -49,13 +49,13 @@ export default async function PlacementDetailPage({
         ← All placements
       </Link>
 
-      <SampleDataNotice className="mt-6" />
+      {placement.isSample && <SampleDataNotice className="mt-6" />}
 
       <div className="mt-8 grid gap-10 lg:grid-cols-3">
         <article className="lg:col-span-2">
           <div className="flex flex-wrap items-center gap-2">
             <VerifiedBadge status={placement.company.verificationStatus} />
-            <SampleBadge />
+            {placement.isSample && <SampleBadge />}
           </div>
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-neutral-900">
             {placement.title}
@@ -131,8 +131,9 @@ export default async function PlacementDetailPage({
               Create account to apply
             </Link>
             <p className="mt-3 text-center text-xs leading-5 text-neutral-500">
-              Applications open when real verified listings go live. This is a
-              sample listing — there is nothing to apply to yet.
+              {placement.isSample
+                ? "Applications open when real verified listings go live. This is a sample listing — there is nothing to apply to yet."
+                : "Online applications are opening soon. Create an account so your documents are ready."}
             </p>
 
             <div className="mt-6 border-t border-neutral-100 pt-4 text-sm leading-6 text-neutral-600">

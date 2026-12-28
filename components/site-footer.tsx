@@ -80,7 +80,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-neutral-200">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-neutral-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>Auto-SIWES-Management — Week 1 build. Listings shown are sample data.</p>
+          <p>Auto-SIWES-Management. Listings marked “Sample listing” are fictional examples.</p>
           <p>Starting with Federal University Lokoja &amp; Kogi State.</p>
         </div>
       </div>
