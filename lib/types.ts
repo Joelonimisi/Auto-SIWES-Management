@@ -116,6 +116,54 @@ export interface Application {
   submittedAt: string;
 }
 
+export type ReportTargetType = "placement" | "company";
+
+export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
+
+/**
+ * Report reason categories. Stored as slugs in reports.reason (free text in
+ * the schema, capped at 60 chars by migration 0005). `asked_for_fee` is the
+ * platform's hard-rule violation and is prioritised in the admin queue.
+ */
+export const REPORT_REASONS = [
+  {
+    value: "asked_for_fee",
+    label: "Asked me for a fee or payment",
+    hint: "Students never pay for placement. Tell us who asked, how much, and how (WhatsApp, call, in person).",
+  },
+  {
+    value: "fake_or_scam",
+    label: "Looks fake or like a scam",
+    hint: "The organisation or listing does not seem real.",
+  },
+  {
+    value: "misleading",
+    label: "Misleading information",
+    hint: "Stipend, location, duration, or duties do not match reality.",
+  },
+  {
+    value: "already_filled",
+    label: "Slots already filled / no longer available",
+    hint: "The organisation says there is no space, but the listing is still up.",
+  },
+  {
+    value: "discrimination",
+    label: "Discrimination or harassment",
+    hint: "Unfair treatment based on gender, religion, tribe, disability, or similar.",
+  },
+  {
+    value: "other",
+    label: "Something else",
+    hint: "Describe the problem below.",
+  },
+] as const;
+
+export type ReportReason = (typeof REPORT_REASONS)[number]["value"];
+
+export const REPORT_REASON_LABELS: Record<string, string> = Object.fromEntries(
+  REPORT_REASONS.map((reason) => [reason.value, reason.label]),
+);
+
 export interface ApplicationEvent {
   id: string;
   applicationId: string;

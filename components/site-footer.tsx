@@ -3,7 +3,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="border-t border-neutral-200 bg-white">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-5">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5">
             <span
@@ -73,6 +73,22 @@ export function SiteFooter() {
             <li>
               <Link href="/#trust" className="hover:text-emerald-800">
                 Verification &amp; trust rules
+              </Link>
+            </li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Legal">
+          <h3 className="text-sm font-semibold text-neutral-900">Legal</h3>
+          <ul className="mt-3 space-y-2 text-sm text-neutral-600">
+            <li>
+              <Link href="/privacy" className="hover:text-emerald-800">
+                Privacy policy
+              </Link>
+            </li>
+            <li>
+              <Link href="/terms" className="hover:text-emerald-800">
+                Terms of use
               </Link>
             </li>
           </ul>

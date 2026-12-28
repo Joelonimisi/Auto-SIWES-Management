@@ -14,3 +14,9 @@ body {
   color: #171717;
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+/* Visible keyboard focus everywhere (accessibility pass, Week 4). */
+:focus-visible {
+  outline: 2px solid #166534;
+  outline-offset: 2px;
+}

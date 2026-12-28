@@ -1,0 +1,214 @@
+# Launch checklist — Auto-SIWES-Management (SIWES Placements)
+
+Owner tags: **[Joel]** = only Joel can do it (accounts, outreach, decisions).
+**[Maverick]** = Maverick can do it on request. **[Either]** = whoever gets
+there first. Nothing here has been done yet unless ticked.
+
+The platform is functionally complete (Weeks 1–4). Launch is now mostly
+about real listings and trust, not code.
+
+---
+
+## 1. Database: run migration 0005 **[Joel]**
+
+- [ ] Supabase → SQL Editor → run `supabase/migrations/0005_week4.sql`
+      (reports hardening + deadline auto-close + pg_cron schedule).
+      Safe to re-run. It prints how many expired placements it closed.
+- [ ] If the output says pg_cron could not be created: Supabase dashboard →
+      Database → Extensions → enable **pg_cron**, then re-run 0005. Check
+      the schedule exists: `select jobname, schedule from cron.job;`
+      (expect `close-expired-placements`, `15 0 * * *`).
+- [ ] Confirm the sample-data warning shows in `/admin` (it should, until
+      step 4).
+
+## 2. Supabase Auth URLs **[Joel]**
+
+Confirmation emails pointed at localhost during the first signup test.
+Verify before inviting real users:
+
+- [ ] Supabase → Authentication → URL Configuration:
+      - Site URL = `https://auto-siwes-management.vercel.app`
+        (or the custom domain once step 7 is done)
+      - Redirect URLs include `https://auto-siwes-management.vercel.app/login`
+        and `http://localhost:3000/login` (local dev)
+- [ ] Test: sign up with a fresh email alias → confirmation link lands on
+      the live site login page, not localhost.
+
+## 3. Real listings: seed 20–30 verified placements **[Joel, Maverick helps]**
+
+This is the launch. An empty platform helps nobody; 20–30 real, verified
+FUL/Kogi listings with real deadlines does.
+
+### Who to approach (FUL/Kogi-first)
+
+Aim for a mix across courses FUL students actually study:
+
+- [ ] Lokoja tech/IT firms and cybercafés-turned-IT-services, computer
+      training centres
+- [ ] Banks and microfinance banks with Lokoja branches (IT/operations)
+- [ ] State ministries, agencies, and parastatals in Lokoja (ICT units,
+      works, agriculture, health)
+- [ ] Hospitals/clinics with records/IT units; the teaching hospital
+- [ ] Ajaokuta Steel / National Iron Ore Mining (Itakpe) and contractors —
+      engineering placements
+- [ ] Construction firms, hotels, media houses/radio stations in Lokoja
+- [ ] Kogi State University (Anyigba) and FUL itself (ICT directorate,
+      library, labs) — internal placements
+- [ ] NGOs and development programmes with Kogi offices
+
+Maverick can build the target list (names, locations, contact channels)
+from public sources; Joel makes the actual approach (in person works best
+in Lokoja — walk in with the site open on your phone).
+
+### Template message for companies
+
+> Hello, I'm Joel, a Computer Science student at Federal University
+> Lokoja. I'm building SIWES Placements, a free platform where FUL/Kogi
+> students find verified SIWES placements and apply with their documents —
+> no agents, and students never pay for placement.
+>
+> If [Organisation] takes SIWES students, you can post your placement free
+> at auto-siwes-management.vercel.app: register, we verify the
+> organisation, and your listing goes public with your deadline and slots.
+> Applications come to your dashboard with CVs attached — no WhatsApp
+> forwards to sort through.
+>
+> I can help you set it up in five minutes. How many SIWES students do you
+> usually take, and for which courses?
+
+Shorter WhatsApp version: same, first two paragraphs only.
+
+### Verification steps before clicking "Verify" in /admin
+
+- [ ] Organisation is real: physical address exists / known locally, or
+      website + official email domain match the name.
+- [ ] CAC number provided and plausible (check format; full registry check
+      if anything smells off).
+- [ ] Contact person reachable on the official email/phone.
+- [ ] Placement details sane: real deadline, slots, stipend stated
+      (paid/unpaid/negotiable), duties match the organisation.
+- [ ] **No fees, ever.** If they mention charging students anything,
+      do not verify; explain the rule once, then walk away.
+- [ ] Record what you checked in the audit-log reason field
+      (e.g. "Visited office 12 Jan; CAC + official email checked").
+
+- [ ] First 5 listings live and checked on the public site.
+- [ ] 20–30 listings live across at least 4 course areas.
+- [ ] Each listing's deadline is real; expired ones auto-close nightly
+      (migration 0005).
+
+## 4. Remove sample data **[Joel runs, Maverick verifies]**
+
+Only after real listings exist (an empty site looks broken):
+
+- [ ] Supabase SQL Editor → run `supabase/remove_samples.sql`. It previews
+      counts, deletes only the 8 seed companies + 8 seed placements by
+      their fixed UUIDs, and verifies zero remain. Safe to re-run.
+- [ ] Confirm: public `/placements` shows only real listings, no sample
+      banner, `/admin` sample warning gone.
+- [ ] Decide on the offline seed fallback (`lib/seed-data.ts`): keep for
+      local dev, or remove so a Supabase outage shows an error instead of
+      fictional listings. **[Joel decision; Maverick implements]**
+      Recommendation: keep until launch is stable, then remove.
+
+## 5. Email notifications (Resend) **[Joel sets up, code already done]**
+
+Email is coded and **off by default**. It turns on when three env vars are
+set in Vercel. **Never paste the API key or service-role key in chat** —
+enter them directly in Vercel.
+
+- [ ] Create a free account at resend.com.
+- [ ] Add and verify a sending domain (needs DNS records at your registrar)
+      — or, for testing only, use Resend's test sender
+      (`onboarding@resend.dev`), which only delivers to your own Resend
+      account email. Real student emails need a verified domain.
+- [ ] Resend → API Keys → create a key (sending access).
+- [ ] Supabase → Project Settings → API Keys → copy the **service_role**
+      secret key (server-only; used to look up recipient emails).
+- [ ] Vercel → project `auto-siwes-management` → Settings → Environment
+      Variables (Production), add:
+      - `RESEND_API_KEY` = the Resend key
+      - `EMAIL_FROM` = `SIWES Placements <notifications@yourdomain.com>`
+      - `SUPABASE_SERVICE_ROLE_KEY` = the Supabase service-role key
+- [ ] Redeploy (Vercel → Deployments → Redeploy, or push any commit).
+- [ ] Test each trigger with your test accounts: apply (company gets
+      email), shortlist (student gets email), verify a company, approve a
+      placement. Check spam folder and Resend's dashboard logs.
+- [ ] Note: the service-role key bypasses RLS. It lives only in Vercel
+      server env vars — never in the repo, never `NEXT_PUBLIC_`, never chat.
+
+What sends: new application → company; status change → student; company
+verified → company; placement approved → company. In-app notifications
+work regardless.
+
+## 6. Support contact **[Joel]**
+
+- [ ] Choose a support email (e.g. a dedicated Gmail, or an address on the
+      custom domain). The privacy policy promises contact details at
+      launch — publish it in the footer and update `/privacy` + `/terms`.
+      **[Maverick edits once Joel picks the address]**
+- [ ] Decide who checks reports daily during launch week (fee-demand
+      reports are the priority queue in `/admin`).
+
+## 7. Custom domain (optional, recommended) **[Joel buys, Maverick configures]**
+
+- [ ] Pick a name (e.g. `siwesplacements.ng` / `.com.ng` — check
+      availability; `.ng` domains via local registrars). The repo/product
+      name decision (keep Auto-SIWES-Management vs rebrand) belongs here.
+- [ ] Vercel → Settings → Domains → add domain, set DNS as instructed.
+- [ ] Update env `NEXT_PUBLIC_SITE_URL` to the domain; update Supabase Auth
+      Site URL + Redirect URLs (step 2); update Resend sending domain to
+      match. Redeploy.
+
+## 8. Backup / export **[Either]**
+
+- [ ] Supabase free tier has limited backups. Before launch and monthly:
+      Supabase → Database → Backups (check what's included on your plan),
+      and/or export key tables (companies, placements, applications,
+      profiles) via Table Editor → Export CSV. Store exports somewhere
+      private — they contain student data.
+- [ ] Note the free-tier limits that could bite: database size, storage
+      (student documents), and project pausing after inactivity. Upgrade
+      decision is Joel's when real usage arrives.
+
+## 9. Go-live smoke test **[Either — run after steps 1–5]**
+
+On the live site, with fresh test accounts:
+
+- [ ] Public: home, `/placements`, a real placement page, `/privacy`,
+      `/terms` load; no sample banner; 404 page on a bad URL.
+- [ ] Student: signup → confirmation email lands on live login → profile →
+      upload CV → save → apply → tracker shows Applied.
+- [ ] Company: signup → onboarding → admin verifies → post placement →
+      admin approves → listing public.
+- [ ] Company shortlists the student with a note → student sees badge,
+      timeline, notification (+ email if Resend is on).
+- [ ] Report flow: student reports a listing ("asked for a fee") → admin
+      sees it first in the queue → dismiss/close/suspend works and writes
+      the audit log.
+- [ ] Deadline: a placement past its deadline is not public and shows
+      closed/expired in the company dashboard.
+- [ ] Mobile: repeat the student flow on a phone (TECNO) — no overflow,
+      forms usable.
+- [ ] Share a placement link on WhatsApp — preview card (title,
+      description, image) looks right.
+
+## 10. Announce **[Joel]**
+
+- [ ] FUL departmental groups / SIWES coordinators: share the link with
+      the students-never-pay rule front and centre.
+- [ ] Ask the first verified companies to share with their networks.
+- [ ] Watch `/admin` daily for the first two weeks: verification queue,
+      reports, expiring listings.
+
+---
+
+### Still-open product decisions (from MVP_PLAN.md)
+
+- FUL/Kogi-first vs Nigeria-wide at launch (plan assumes FUL/Kogi-first).
+- Company self-posting after verification (built) vs admin-seeded only.
+- Product name / domain (step 7).
+- Stipend display: exact amount vs range vs Paid/Unpaid (built: exact
+  amount when paid).
+- Phase 2 candidates: school/coordinator portal, digital logbook,
+  acceptance letters, ITF paperwork.

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { notifyEmailEvent } from "./email-notify-client";
 import type {
   PlacementStatus,
   StipendType,
@@ -413,7 +414,7 @@ export async function getAdminOverview(
   };
 }
 
-async function writeAuditLog(
+export async function writeAuditLog(
   supabase: SupabaseClient,
   adminId: string,
   action: string,
@@ -454,6 +455,13 @@ export async function adminSetCompanyVerification(
     company.id,
     { name: company.name, from: company.verification_status, to: status, reason: reason || null },
   );
+  if (status === "verified") {
+    // Best-effort email to the company (no-op until Resend is configured).
+    void notifyEmailEvent(supabase, {
+      type: "company_verified",
+      companyId: company.id,
+    });
+  }
   return { error: null, auditError };
 }
 
@@ -483,5 +491,12 @@ export async function adminSetPlacementStatus(
       reason: reason || null,
     },
   );
+  if (status === "approved") {
+    // Best-effort email to the company (no-op until Resend is configured).
+    void notifyEmailEvent(supabase, {
+      type: "placement_approved",
+      placementId: placement.id,
+    });
+  }
   return { error: null, auditError };
 }

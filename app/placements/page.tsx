@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   title: "SIWES placements",
   description:
     "Browse verified SIWES placements by state, course, stipend, and deadline. Students never pay for placement.",
+  openGraph: {
+    title: "SIWES placements · SIWES Placements",
+    description:
+      "Browse verified SIWES placements by state, course, stipend, and deadline. Students never pay for placement.",
+    type: "website",
+  },
 };
 
 export default function PlacementsPage({

@@ -23,7 +23,13 @@ import {
   type PlacementRecord,
 } from "@/lib/company";
 import { formatDate, formatStipend } from "@/lib/format";
-import type { VerificationStatus } from "@/lib/types";
+import {
+  adminResolveReport,
+  listOpenReports,
+  type ReportAction,
+  type ReportRecord,
+} from "@/lib/reports";
+import { REPORT_REASON_LABELS, type VerificationStatus } from "@/lib/types";
 
 export default function AdminPage() {
   return (
@@ -38,6 +44,7 @@ function AdminOverviewPage() {
   const [loading, setLoading] = useState(true);
   const [companies, setCompanies] = useState<CompanyRecord[]>([]);
   const [placements, setPlacements] = useState<PlacementRecord[]>([]);
+  const [reports, setReports] = useState<ReportRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -45,23 +52,30 @@ function AdminOverviewPage() {
 
   const load = useCallback(async () => {
     if (!supabase) return;
-    const overview = await getAdminOverview(supabase);
+    const [overview, reportsResult] = await Promise.all([
+      getAdminOverview(supabase),
+      listOpenReports(supabase),
+    ]);
     setCompanies(overview.companies);
     setPlacements(overview.placements);
-    setError(overview.error);
+    setReports(reportsResult.reports);
+    setError(overview.error ?? reportsResult.error);
     setLoading(false);
   }, [supabase]);
 
   useEffect(() => {
     if (!supabase) return;
     let cancelled = false;
-    getAdminOverview(supabase).then((overview) => {
-      if (cancelled) return;
-      setCompanies(overview.companies);
-      setPlacements(overview.placements);
-      setError(overview.error);
-      setLoading(false);
-    });
+    Promise.all([getAdminOverview(supabase), listOpenReports(supabase)]).then(
+      ([overview, reportsResult]) => {
+        if (cancelled) return;
+        setCompanies(overview.companies);
+        setPlacements(overview.placements);
+        setReports(reportsResult.reports);
+        setError(overview.error ?? reportsResult.error);
+        setLoading(false);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -102,22 +116,27 @@ function AdminOverviewPage() {
     (company) => company.verification_status === "verified",
   );
 
+  const feeReports = reports.filter((report) => report.reason === "asked_for_fee");
+  const samplePlacements = placements.filter((placement) =>
+    placement.description.trimStart().startsWith("Sample listing."),
+  );
+
   const stats = [
     { label: "Companies awaiting verification", count: pendingCompanies.length },
     { label: "Placements awaiting review", count: pendingPlacements.length },
+    { label: "Open reports", count: reports.length },
     { label: "Verified companies", count: verifiedCompanies.length },
     { label: "Live placements", count: livePlacements.length },
     { label: "Total companies", count: companies.length },
-    { label: "Total placements", count: placements.length },
   ];
 
   const navItems = [
     { label: "Overview", href: "/admin", active: true },
+    { label: "Reports", href: "#reports" },
     { label: "Company approvals", href: "#company-approvals" },
     { label: "Placement approvals", href: "#placement-approvals" },
     { label: "All companies", href: "#all-companies" },
     { label: "All placements", href: "#all-placements" },
-    { label: "Reports", comingIn: "Week 4" },
   ];
 
   return (
@@ -148,6 +167,68 @@ function AdminOverviewPage() {
               </div>
             ))}
           </div>
+
+          {samplePlacements.length > 0 && (
+            <p
+              role="alert"
+              className="mt-6 rounded-xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm leading-6 text-amber-900"
+            >
+              <strong className="font-semibold">
+                Sample data is still live.
+              </strong>{" "}
+              {samplePlacements.length} fictional sample listing
+              {samplePlacements.length === 1 ? "" : "s"} still in the
+              database. Remove them before public launch by running{" "}
+              <code className="rounded bg-amber-100 px-1 py-0.5 font-mono text-xs">
+                supabase/remove_samples.sql
+              </code>{" "}
+              in the SQL editor (see LAUNCH.md).
+            </p>
+          )}
+
+          <section id="reports" className="mt-10 scroll-mt-24">
+            <h2 className="text-lg font-semibold text-neutral-900">
+              Reports ({reports.length} open
+              {feeReports.length > 0
+                ? `, ${feeReports.length} fee-demand`
+                : ""}
+              )
+            </h2>
+            {reports.length === 0 ? (
+              <p className="mt-3 rounded-xl border border-dashed border-neutral-300 bg-white p-5 text-sm text-neutral-600">
+                No open reports. Fee-demand reports appear here first when
+                students report them.
+              </p>
+            ) : (
+              <div className="mt-4 space-y-4">
+                {reports.map((report) => (
+                  <ReportCard
+                    key={report.id}
+                    report={report}
+                    busy={busyId === report.id}
+                    note={reasons[report.id] ?? ""}
+                    onNoteChange={(value) =>
+                      setReasons((current) => ({ ...current, [report.id]: value }))
+                    }
+                    onResolve={(action, successMessage) =>
+                      void act(
+                        report.id,
+                        () =>
+                          adminResolveReport(
+                            supabase!,
+                            profile!.id,
+                            report,
+                            action,
+                            reasons[report.id] ?? "",
+                          ),
+                        successMessage,
+                      )
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
           <section id="company-approvals" className="mt-10 scroll-mt-24">
             <h2 className="text-lg font-semibold text-neutral-900">
@@ -605,5 +686,130 @@ function CompanyRowActions({
         </button>
       ))}
     </div>
+  );
+}
+
+function ReportCard({
+  report,
+  busy,
+  note,
+  onNoteChange,
+  onResolve,
+}: {
+  report: ReportRecord;
+  busy: boolean;
+  note: string;
+  onNoteChange: (value: string) => void;
+  onResolve: (action: ReportAction, successMessage: string) => void;
+}) {
+  const isFeeReport = report.reason === "asked_for_fee";
+  return (
+    <article
+      className={`rounded-xl border bg-white p-5 ${
+        isFeeReport ? "border-red-300 ring-1 ring-red-100" : "border-neutral-200"
+      }`}
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-base font-semibold text-neutral-900">
+            {report.targetName}
+            {report.companyName && report.target_type === "placement" && (
+              <span className="font-normal text-neutral-600">
+                {" "}
+                · {report.companyName}
+              </span>
+            )}
+          </h3>
+          <p className="mt-0.5 text-sm text-neutral-600">
+            {report.target_type === "placement" ? "Placement" : "Organisation"}{" "}
+            report by {report.reporterName} ·{" "}
+            {formatDate(report.created_at.slice(0, 10))}
+          </p>
+        </div>
+        {isFeeReport ? (
+          <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-800 ring-1 ring-inset ring-red-200">
+            Fee demand — priority
+          </span>
+        ) : (
+          <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
+            {REPORT_REASON_LABELS[report.reason] ?? report.reason}
+          </span>
+        )}
+      </div>
+
+      {isFeeReport && (
+        <p className="mt-2 text-sm font-medium text-red-800">
+          {REPORT_REASON_LABELS[report.reason]} — this breaks the
+          students-never-pay rule.
+        </p>
+      )}
+      {report.details && (
+        <blockquote className="mt-3 rounded-lg bg-neutral-50 px-4 py-3 text-sm leading-6 text-neutral-700">
+          {report.details}
+        </blockquote>
+      )}
+      <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        {report.placementStatus && (
+          <Detail label="Placement status" value={report.placementStatus} />
+        )}
+        {report.companyStatus && (
+          <Detail label="Organisation status" value={report.companyStatus} />
+        )}
+      </dl>
+
+      <div className="mt-5 border-t border-neutral-100 pt-4">
+        <label className="block text-sm font-medium text-neutral-800">
+          Resolution note for the audit log (optional)
+          <input
+            type="text"
+            value={note}
+            onChange={(event) => onNoteChange(event.target.value)}
+            placeholder="e.g. Called the organisation; fee demand confirmed"
+            className={`${inputClasses} mt-1.5`}
+          />
+        </label>
+        <div className="mt-4 flex flex-wrap gap-3">
+          {report.target_type === "placement" &&
+            report.placementStatus !== "closed" && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() =>
+                  onResolve(
+                    "close_placement",
+                    `"${report.targetName}" closed and report resolved.`,
+                  )
+                }
+                className={dangerButtonClasses}
+              >
+                Close placement
+              </button>
+            )}
+          {report.companyStatus !== "suspended" && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() =>
+                onResolve(
+                  "suspend_company",
+                  `${report.companyName ?? report.targetName} suspended and report resolved.`,
+                )
+              }
+              className={dangerButtonClasses}
+            >
+              Suspend organisation
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => onResolve("dismiss", "Report dismissed.")}
+            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 disabled:opacity-60"
+          >
+            {busy ? "Working…" : "Dismiss report"}
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApplyPanel } from "@/components/apply-panel";
+import { ReportButton } from "@/components/report-button";
 import { SampleBadge, SampleDataNotice, VerifiedBadge } from "@/components/badges";
 import { formatDate, formatStipend, workModeLabel } from "@/lib/format";
 import { getPlacementBySlug } from "@/lib/placements";
@@ -17,6 +18,13 @@ export async function generateMetadata({
   return {
     title: `${placement.title} at ${placement.company.name}`,
     description: placement.description,
+    openGraph: {
+      title: `${placement.title} at ${placement.company.name} · SIWES Placements`,
+      description: placement.description,
+      type: "website",
+    },
+    // Fictional sample listings must never be indexed as real placements.
+    robots: placement.isSample ? { index: false, follow: false } : undefined,
   };
 }
 
@@ -135,6 +143,18 @@ export default async function PlacementDetailPage({
                 If anyone asks you for money for this placement, it is a scam —
                 report it and do not pay.
               </p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+                <ReportButton
+                  targetType="placement"
+                  targetId={placement.id}
+                  targetLabel={placement.title}
+                />
+                <ReportButton
+                  targetType="company"
+                  targetId={placement.company.id}
+                  targetLabel={placement.company.name}
+                />
+              </div>
             </div>
           </div>
         </aside>

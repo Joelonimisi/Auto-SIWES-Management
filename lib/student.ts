@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { notifyEmailEvent } from "./email-notify-client";
 import type {
   ApplicationStatus,
   DocumentType,
@@ -479,6 +480,11 @@ export async function applyToPlacement(
       };
     }
   }
+  // Best-effort email to the company (no-op until Resend is configured).
+  void notifyEmailEvent(supabase, {
+    type: "application_submitted",
+    applicationId: id,
+  });
   return { applicationId: id, error: null };
 }
 

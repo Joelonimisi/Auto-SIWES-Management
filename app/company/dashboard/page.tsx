@@ -235,9 +235,31 @@ function CompanyDashboard() {
                   <td className="px-5 py-4 text-neutral-700">{placement.slots}</td>
                   <td className="px-5 py-4 text-neutral-700">
                     {formatDate(placement.deadline)}
+                    {placement.deadline <
+                      new Date().toISOString().slice(0, 10) && (
+                      <span className="block text-xs font-medium text-red-700">
+                        Deadline passed
+                      </span>
+                    )}
                   </td>
                   <td className="px-5 py-4">
                     <PlacementStatusBadge status={placement.status} />
+                    {placement.status === "approved" &&
+                      placement.deadline <
+                        new Date().toISOString().slice(0, 10) && (
+                        <span className="mt-1 block text-xs leading-4 text-neutral-600">
+                          Expired — hidden from students, auto-closes
+                          overnight. Edit the deadline and resubmit to reopen.
+                        </span>
+                      )}
+                    {placement.status === "closed" &&
+                      placement.deadline <
+                        new Date().toISOString().slice(0, 10) && (
+                        <span className="mt-1 block text-xs leading-4 text-neutral-600">
+                          Closed after deadline. Edit to reopen with a new
+                          deadline.
+                        </span>
+                      )}
                   </td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-x-3 gap-y-1">

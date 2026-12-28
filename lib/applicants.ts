@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { notifyEmailEvent } from "./email-notify-client";
 import type { ApplicationStatus, DocumentType } from "./types";
 import type { ApplicationEventRecord } from "./student";
 
@@ -198,5 +199,10 @@ export async function setApplicationStatus(
       noteError = updateError ? updateError.message : null;
     }
   }
+  // Best-effort email to the student (no-op until Resend is configured).
+  void notifyEmailEvent(supabase, {
+    type: "application_status_changed",
+    applicationId: application.id,
+  });
   return { error: null, noteError };
 }

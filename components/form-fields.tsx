@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 /** Shared form styling, matching the login/signup pages. */
 
 export const inputClasses =
-  "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-neutral-50 disabled:text-neutral-500";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base text-neutral-900 placeholder:text-neutral-500 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100 disabled:bg-neutral-50 disabled:text-neutral-500";
 export const labelClasses = "block text-sm font-medium text-neutral-800";
 export const primaryButtonClasses =
   "rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60";

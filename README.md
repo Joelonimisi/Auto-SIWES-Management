@@ -21,7 +21,7 @@ verified listings, then widen Nigeria-wide. Full plan: [`MVP_PLAN.md`](./MVP_PLA
 - **Vercel** — hosting. Live at https://auto-siwes-management.vercel.app
   (production auto-deploys from GitHub `main`).
 
-## Status: Week 3 demand side built locally (2026-12-28) — not yet pushed/deployed
+## Status: Week 4 trust & launch built locally (2026-12-28) — not yet pushed/deployed
 
 The live Supabase project (`auto-siwes-management`) is connected:
 `0001_init.sql` and `seed.sql` were applied on 2026-12-28, and the public
@@ -84,7 +84,7 @@ Week 2 (pushed, auto-deployed, and live-tested by Joel 2026-12-28 — "all worki
   that without it, the creator cannot join their own pending company.
 - [x] Live test passed 2026-12-28: company flow works end to end.
 
-Week 3 (built locally 2026-12-28, pending push + migration 0004):
+Week 3 (pushed `f1b53cf`, auto-deployed, migration 0004 run, live-tested by Joel 2026-12-28 — "all going great"):
 
 - [x] Student profile (`/dashboard/profile`): full name, phone, school,
   course, level, preferred states, skills, preferred duration (schema has
@@ -114,7 +114,7 @@ Week 3 (built locally 2026-12-28, pending push + migration 0004):
 - [x] In-app notifications for students and companies (unread badge in
   header, mark one/all read). No email yet (Week 4). Timeline events and
   notifications are written by DB triggers, not the client.
-- [ ] **Run `supabase/migrations/0004_week3.sql`** in the SQL editor
+- [x] **Ran `supabase/migrations/0004_week3.sql`** in the SQL editor
   before testing Week 3 live (safe to re-run; run it before or right
   after pushing, since push auto-deploys). It adds: company read of
   attached document files in Storage, the sample-listing apply block,
@@ -125,7 +125,7 @@ Week 3 (built locally 2026-12-28, pending push + migration 0004):
   Embedded-Postgres policy tests: 48/48 pass (student isolation, company
   sees only own applicants/attached docs, duplicate apply rejected,
   transitions, anon sees nothing private).
-- [ ] Live test after push/deploy: student signup (second email) →
+- [x] Live test passed 2026-12-28: student signup (second email) →
   complete profile → upload CV → save a placement → apply to the real
   test-company listing → confirm a sample listing cannot be applied to →
   company account reviews the applicant, opens the CV, moves to
@@ -137,15 +137,62 @@ an `isSample` flag detected at mapping time — the labelling switches itself
 off once real listings replace them. Delete the seed rows before launch;
 never present them as real placements.
 
+Week 4 (built locally 2026-12-28, pending push + migration 0005):
+
+- [x] Reporting: signed-in users report a placement or organisation from
+  the placement page (reason categories incl. "asked for a fee", details,
+  native dialog). One open report per reporter per target (migration
+  0005); reports are never anonymous and never shown to the reported
+  organisation. Admin reports queue in `/admin` — fee-demand reports
+  first, highlighted — with dismiss / close placement / suspend
+  organisation actions, each resolving the report and writing
+  `admin_audit_log`.
+- [x] Deadline auto-close: public pages already hide expired listings;
+  `close_expired_placements()` (migration 0005) flips them to `closed`,
+  scheduled daily 00:15 UTC via pg_cron when available (guarded; enable
+  pg_cron in the dashboard and re-run 0005 if needed). Company dashboard
+  shows deadline-passed/expired state either way.
+- [x] Email notifications, code-only and **off by default**: Resend via
+  HTTP API behind `RESEND_API_KEY` + `EMAIL_FROM` (+
+  `SUPABASE_SERVICE_ROLE_KEY` for recipient lookup), all server-side.
+  The client posts only an event type + row id to `/api/email/notify`
+  after a successful mutation; the route verifies the caller's JWT,
+  checks they are a party to the event, requires the change to be fresh
+  (15 min), re-reads the row, and derives recipient/content server-side.
+  Triggers: new application → company, status change → student, company
+  verified → company, placement approved → company. Setup: `LAUNCH.md` §5.
+  Never put the keys in chat or git — Vercel env vars only.
+- [x] Launch pages/polish: `/privacy` and `/terms` (plain language,
+  Nigeria-appropriate, students-never-pay rule, document handling),
+  footer legal links, SEO metadata + OpenGraph/Twitter cards, generated
+  OG image, `sitemap.xml` (sample listings excluded) + `robots.txt`
+  (dashboards/auth/api disallowed), custom 404 + error boundary, sample
+  detail pages `noindex`, skip-to-content link, visible focus states,
+  placeholder contrast bump.
+- [x] Sample-data removal tooling: `supabase/remove_samples.sql` deletes
+  the 8 seed companies/placements by their fixed UUIDs (preview +
+  verify counts, re-runnable, **not run**). `/admin` shows a warning
+  banner while sample listings remain in the database.
+- [x] `LAUNCH.md`: full launch checklist with owners — migration 0005,
+  Supabase Auth URL check, seeding 20–30 real verified FUL/Kogi listings
+  (target list, company outreach template, verification steps), sample
+  removal, Resend setup, support contact, custom domain, backups, and a
+  go-live smoke test.
+- [ ] **Run `supabase/migrations/0005_week4.sql`** in the SQL editor
+  before/just after pushing (safe to re-run). Embedded-Postgres policy
+  tests cover report isolation, admin actions, and auto-close.
+
 Roadmap (from `MVP_PLAN.md`):
 
 - **Week 2 — supply side:** company registration + verification, placement
   posting, admin approval queues. (Live and tested 2026-12-28.)
 - **Week 3 — demand side:** student profile + document vault, apply flow,
   application tracker + timeline, company applicant review, notifications.
-  (Built locally; see checklist above.)
+  (Live and tested 2026-12-28.)
 - **Week 4 — trust & launch:** reports/moderation, deadline auto-close,
-  seed 20–30 real verified listings, tests, deploy.
+  email notifications (off until Resend is configured), launch pages,
+  sample-removal tooling, `LAUNCH.md`. Seeding 20–30 real verified
+  listings is the remaining launch work — see `LAUNCH.md`.
 
 ## Run locally
 
@@ -171,13 +218,13 @@ npm run typecheck  # tsc --noEmit
 
 Already done for the live project on 2026-12-28: project created,
 `0001_init.sql` + `seed.sql` + `0002_auth_profile_trigger.sql` +
-`0003_week2_company_creator_read.sql` applied, `.env.local` written
+`0003_week2_company_creator_read.sql` + `0004_week3.sql` applied, `.env.local` written
 locally (gitignored, never commit it), deployed to Vercel. Remaining
 dashboard step: run
-[`supabase/migrations/0004_week3.sql`](./supabase/migrations/0004_week3.sql)
-in the SQL editor before testing Week 3 live. (Auth Site URL / Redirect
-URLs: see the Week 2 checklist — set them if confirmation emails still
-point at localhost.)
+[`supabase/migrations/0005_week4.sql`](./supabase/migrations/0005_week4.sql)
+in the SQL editor (reports hardening + deadline auto-close). (Auth Site
+URL / Redirect URLs: see the Week 2 checklist and `LAUNCH.md` §2 — set
+them if confirmation emails still point at localhost.)
 
 To recreate from scratch:
 
@@ -186,7 +233,8 @@ To recreate from scratch:
    [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql),
    then [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql),
    then [`supabase/migrations/0003_week2_company_creator_read.sql`](./supabase/migrations/0003_week2_company_creator_read.sql),
-   then [`supabase/migrations/0004_week3.sql`](./supabase/migrations/0004_week3.sql).
+   then [`supabase/migrations/0004_week3.sql`](./supabase/migrations/0004_week3.sql),
+   then [`supabase/migrations/0005_week4.sql`](./supabase/migrations/0005_week4.sql).
    This creates all tables, enums, indexes, RLS policies, guard triggers,
    the private `student-documents` storage bucket, and the profile trigger.
 3. (Optional, for sample data in the database) run
@@ -198,7 +246,10 @@ To recreate from scratch:
    | --- | --- |
    | `NEXT_PUBLIC_SUPABASE_URL` | Browser + server Supabase clients |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable/anon key. Browser + server clients (RLS protects data) |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Server only, optional for now. Bypasses RLS — never expose to the browser or commit it. |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Bypasses RLS — never expose to the browser or commit it. Needed by the email notify route for recipient lookup. |
+   | `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/sitemap/email links. Defaults to the Vercel URL. |
+   | `RESEND_API_KEY` | Server only. Email notifications stay off unless set (with `EMAIL_FROM`). See `LAUNCH.md` §5. |
+   | `EMAIL_FROM` | Sender identity for notification email, e.g. `SIWES Placements <notifications@yourdomain.com>`. |
 
 5. Restart `npm run dev`. Public pages read live data; signup/login work
    against Supabase Auth.
@@ -223,7 +274,9 @@ app/                  Routes (App Router)
   login/ signup/      Auth pages (student/company role choice)
   dashboard/          Student: overview, applications, saved, documents, profile, notifications
   company/            Dashboard + onboarding, profile, placement new/edit, applicants, notifications
-  admin/              Stats, approval queues, all companies/placements
+  admin/              Stats, reports queue, approval queues, all companies/placements
+  privacy/ terms/     Legal pages
+  api/email/notify/   Server email trigger (JWT-verified, off by default)
 components/           Header, footer, cards, badges, forms, route guard
 lib/
   types.ts            Domain types mirroring the SQL schema
@@ -232,6 +285,9 @@ lib/
   company.ts          Company/placement/admin data layer (RLS, audit log)
   student.ts          Student profile/documents/saved/apply/tracker/notifications
   applicants.ts       Company applicant review + status transitions
+  reports.ts          Reporting + admin moderation queue/actions
+  email-notify-client.ts  Fire-and-forget email trigger after mutations
+  email/server.ts     Server-only Resend sender (off unless configured)
   profile.ts          Ensures a profiles row exists after signup/login
   seed-data.ts        Fictional sample listings (offline fallback data)
   format.ts           Stipend/date/work-mode formatting
@@ -241,7 +297,10 @@ supabase/
   migrations/0002_auth_profile_trigger.sql  profiles row on signup
   migrations/0003_week2_company_creator_read.sql  creator reads own company
   migrations/0004_week3.sql  Week 3: attached-doc access, apply guards, event/notification triggers
+  migrations/0005_week4.sql  Week 4: report dedupe/policy, deadline auto-close + pg_cron
   seed.sql                   Sample data matching lib/seed-data.ts
+  remove_samples.sql         Delete seed rows before launch (not run yet)
+LAUNCH.md             Launch checklist with owners (real listings, Resend, domain, smoke test)
 proxy.ts              Real 404 status for unknown/hidden placement slugs
 MVP_PLAN.md           The full MVP plan this build follows
 ```
@@ -257,3 +316,9 @@ MVP_PLAN.md           The full MVP plan this build follows
 - Student documents live in a private bucket; companies see submitted
   documents only via server-minted signed URLs (Week 3).
 - Nobody can promote themselves to admin (guard trigger).
+- Reports are reporter-or-admin readable only; one open report per
+  reporter per target; moderation actions are audit-logged.
+- Expired approved placements are hidden publicly and auto-closed nightly
+  (pg_cron, migration 0005).
+- Email content/recipients are derived server-side after JWT + party
+  checks; the client can only name an event type and row id.
