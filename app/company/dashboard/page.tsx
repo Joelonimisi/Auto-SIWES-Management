@@ -1,70 +1,313 @@
-import type { Metadata } from "next";
-import { SampleDataNotice } from "@/components/badges";
-import { ComingSoonCard, DashboardShell } from "@/components/dashboard-shell";
+"use client";
 
-export const metadata: Metadata = { title: "Company dashboard" };
-
-const SAMPLE_ROWS = [
-  { placement: "Software Development Intern (SIWES)", slots: 4, applicants: 23, shortlisted: 6, status: "Open · sample" },
-  { placement: "IT Support Intern (SIWES)", slots: 3, applicants: 11, shortlisted: 0, status: "Open · sample" },
-];
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import {
+  PlacementStatusBadge,
+  VerificationStatusBadge,
+} from "@/components/badges";
+import { CompanyForm } from "@/components/company-form";
+import { DashboardShell } from "@/components/dashboard-shell";
+import { FormError, FormNotice, primaryButtonClasses } from "@/components/form-fields";
+import { RequireRole } from "@/components/require-role";
+import { useAuth } from "@/lib/auth";
+import {
+  createCompany,
+  getMyCompany,
+  listCompanyPlacements,
+  setPlacementStatus,
+  type CompanyRecord,
+  type PlacementRecord,
+} from "@/lib/company";
+import { formatDate } from "@/lib/format";
 
 export default function CompanyDashboardPage() {
   return (
+    <RequireRole roles={["company", "admin"]}>
+      <CompanyDashboard />
+    </RequireRole>
+  );
+}
+
+function CompanyDashboard() {
+  const { supabase, profile } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [company, setCompany] = useState<CompanyRecord | null>(null);
+  const [placements, setPlacements] = useState<PlacementRecord[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const fetchState = useCallback(async () => {
+    if (!supabase || !profile) return null;
+    const { company: mine, error: companyError } = await getMyCompany(
+      supabase,
+      profile.id,
+    );
+    if (companyError) return { company: null, placements: [], error: companyError };
+    if (!mine) return { company: null, placements: [], error: null };
+    const { placements: minePlacements, error: placementsError } =
+      await listCompanyPlacements(supabase, mine.id);
+    return {
+      company: mine,
+      placements: minePlacements,
+      error: placementsError,
+    };
+  }, [supabase, profile]);
+
+  const load = useCallback(async () => {
+    const state = await fetchState();
+    if (!state) return;
+    setCompany(state.company);
+    setPlacements(state.placements);
+    if (state.error) setError(state.error);
+    setLoading(false);
+  }, [fetchState]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchState().then((state) => {
+      if (cancelled || !state) return;
+      setCompany(state.company);
+      setPlacements(state.placements);
+      if (state.error) setError(state.error);
+      setLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchState]);
+
+  async function handleTransition(
+    placement: PlacementRecord,
+    status: "pending_review" | "closed" | "draft",
+    message: string,
+  ) {
+    if (!supabase) return;
+    setBusyId(placement.id);
+    setError(null);
+    setNotice(null);
+    const { error: transitionError } = await setPlacementStatus(
+      supabase,
+      placement.id,
+      status,
+    );
+    setBusyId(null);
+    if (transitionError) {
+      setError(transitionError);
+      return;
+    }
+    setNotice(message);
+    await load();
+  }
+
+  const navItems = [
+    { label: "Overview", href: "/company/dashboard", active: true },
+    { label: "Post a placement", href: "/company/placements/new" },
+    { label: "Company profile", href: "/company/profile" },
+    { label: "Applicants", comingIn: "Week 3" },
+  ];
+
+  if (loading) {
+    return (
+      <DashboardShell
+        title="Company dashboard"
+        description="Loading your company…"
+        navItems={navItems}
+      >
+        <p role="status" className="text-sm text-neutral-500">
+          Loading…
+        </p>
+      </DashboardShell>
+    );
+  }
+
+  if (!company) {
+    return (
+      <DashboardShell
+        title="Register your organisation"
+        description="One step before you can post placements: tell us about the organisation. An admin verifies it before any listing goes live — that is what makes the verified badge mean something. Students never pay for placement on this platform."
+        navItems={navItems}
+      >
+        <div className="max-w-2xl rounded-xl border border-neutral-200 bg-white p-6">
+          <CompanyForm
+            submitLabel="Register organisation"
+            onSubmit={async (input) => {
+              if (!supabase || !profile) return "You are not signed in.";
+              const { error: createError } = await createCompany(
+                supabase,
+                profile.id,
+                input,
+              );
+              if (createError) return createError;
+              setNotice(
+                "Organisation registered. Verification is pending — you can draft placements now, and they go live once you are verified and an admin approves them.",
+              );
+              await load();
+              return null;
+            }}
+          />
+        </div>
+        <div className="mt-4 max-w-2xl">
+          <FormNotice message={notice} />
+        </div>
+      </DashboardShell>
+    );
+  }
+
+  return (
     <DashboardShell
-      title="Company dashboard"
-      description="Post placements, review applicants with their CVs and placement letters attached, and move students through shortlist, interview, and acceptance. Company accounts and verification arrive in Week 2 — this is a layout preview with sample numbers."
-      navItems={[
-        { label: "Overview", active: true },
-        { label: "My placements", comingIn: "Week 2" },
-        { label: "Post a placement", comingIn: "Week 2" },
-        { label: "Applicants", comingIn: "Week 3" },
-        { label: "Company profile", comingIn: "Week 2" },
-        { label: "Verification", comingIn: "Week 2" },
-      ]}
+      title={company.name}
+      description="Post placements, track their review status, and keep your organisation profile current. Applicant review arrives in Week 3."
+      navItems={navItems}
     >
-      <SampleDataNotice />
+      <div className="flex flex-wrap items-center gap-3">
+        <VerificationStatusBadge status={company.verification_status} />
+        <span className="text-sm text-neutral-600">
+          {[company.city, company.state].filter(Boolean).join(", ")}
+        </span>
+      </div>
 
-      <h2 className="mt-8 text-lg font-semibold text-neutral-900">
-        Your placements <span className="text-sm font-normal text-neutral-500">(sample preview)</span>
-      </h2>
-      <div className="mt-4 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
-        <table className="w-full min-w-[560px] text-left text-sm">
-          <thead>
-            <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
-              <th scope="col" className="px-5 py-3 font-semibold">Placement</th>
-              <th scope="col" className="px-5 py-3 font-semibold">Slots</th>
-              <th scope="col" className="px-5 py-3 font-semibold">Applicants</th>
-              <th scope="col" className="px-5 py-3 font-semibold">Shortlisted</th>
-              <th scope="col" className="px-5 py-3 font-semibold">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SAMPLE_ROWS.map((row) => (
-              <tr key={row.placement} className="border-b border-neutral-100 last:border-0">
-                <td className="px-5 py-4 font-medium text-neutral-900">{row.placement}</td>
-                <td className="px-5 py-4 text-neutral-700">{row.slots}</td>
-                <td className="px-5 py-4 text-neutral-700">{row.applicants}</td>
-                <td className="px-5 py-4 text-neutral-700">{row.shortlisted}</td>
-                <td className="px-5 py-4 text-neutral-700">{row.status}</td>
+      {company.verification_status === "pending" && (
+        <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+          <strong className="font-semibold">Verification pending.</strong> An
+          admin is checking your organisation. You can create and submit
+          placements now; they only appear publicly after your organisation is
+          verified and the placement is approved.
+        </p>
+      )}
+      {company.verification_status === "rejected" && (
+        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
+          <strong className="font-semibold">Verification was rejected.</strong>{" "}
+          Check your organisation details are complete and accurate, update
+          your profile, and contact the admin to be reviewed again.
+        </p>
+      )}
+      {company.verification_status === "suspended" && (
+        <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
+          <strong className="font-semibold">This organisation is suspended.</strong>{" "}
+          Your placements are not visible publicly. Contact the admin.
+        </p>
+      )}
+
+      <div className="mt-6 space-y-3">
+        <FormError message={error} />
+        <FormNotice message={notice} />
+      </div>
+
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-lg font-semibold text-neutral-900">Your placements</h2>
+        <Link href="/company/placements/new" className={primaryButtonClasses}>
+          Post a placement
+        </Link>
+      </div>
+
+      {placements.length === 0 ? (
+        <div className="mt-4 rounded-xl border border-dashed border-neutral-300 bg-white p-6 text-center">
+          <p className="text-sm leading-6 text-neutral-600">
+            No placements yet. Post your first SIWES placement — save it as a
+            draft or submit it straight for review.
+          </p>
+          <Link
+            href="/company/placements/new"
+            className={`${primaryButtonClasses} mt-4 inline-block`}
+          >
+            Post a placement
+          </Link>
+        </div>
+      ) : (
+        <div className="mt-4 overflow-x-auto rounded-xl border border-neutral-200 bg-white">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead>
+              <tr className="border-b border-neutral-200 text-xs uppercase tracking-wide text-neutral-500">
+                <th scope="col" className="px-5 py-3 font-semibold">Placement</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Slots</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Deadline</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Status</th>
+                <th scope="col" className="px-5 py-3 font-semibold">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-8 grid gap-5 sm:grid-cols-2">
-        <ComingSoonCard
-          title="Verification before publishing"
-          week="Week 2"
-          body="Register with your organisation's details and official email. An admin verifies the organisation before any placement goes live — that is what makes the verified badge mean something."
-        />
-        <ComingSoonCard
-          title="Applicant review"
-          week="Week 3"
-          body="See each applicant's profile, CV, and school placement letter, then update their status with a note. Students are notified automatically at every step."
-        />
-      </div>
+            </thead>
+            <tbody>
+              {placements.map((placement) => (
+                <tr key={placement.id} className="border-b border-neutral-100 last:border-0">
+                  <td className="px-5 py-4">
+                    <span className="font-medium text-neutral-900">{placement.title}</span>
+                    <span className="block text-xs text-neutral-500">
+                      {placement.city}, {placement.state}
+                    </span>
+                  </td>
+                  <td className="px-5 py-4 text-neutral-700">{placement.slots}</td>
+                  <td className="px-5 py-4 text-neutral-700">
+                    {formatDate(placement.deadline)}
+                  </td>
+                  <td className="px-5 py-4">
+                    <PlacementStatusBadge status={placement.status} />
+                  </td>
+                  <td className="px-5 py-4">
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
+                      <Link
+                        href={`/company/placements/${placement.id}/edit`}
+                        className="font-semibold text-emerald-800 hover:text-emerald-900"
+                      >
+                        Edit
+                      </Link>
+                      {(placement.status === "draft" ||
+                        placement.status === "rejected") && (
+                        <button
+                          type="button"
+                          disabled={busyId === placement.id}
+                          onClick={() =>
+                            void handleTransition(
+                              placement,
+                              "pending_review",
+                              "Placement submitted for review.",
+                            )
+                          }
+                          className="font-semibold text-emerald-800 hover:text-emerald-900 disabled:opacity-60"
+                        >
+                          Submit for review
+                        </button>
+                      )}
+                      {placement.status === "pending_review" && (
+                        <button
+                          type="button"
+                          disabled={busyId === placement.id}
+                          onClick={() =>
+                            void handleTransition(
+                              placement,
+                              "draft",
+                              "Placement withdrawn to draft.",
+                            )
+                          }
+                          className="font-semibold text-neutral-600 hover:text-neutral-900 disabled:opacity-60"
+                        >
+                          Withdraw
+                        </button>
+                      )}
+                      {placement.status === "approved" && (
+                        <button
+                          type="button"
+                          disabled={busyId === placement.id}
+                          onClick={() =>
+                            void handleTransition(
+                              placement,
+                              "closed",
+                              "Placement closed. It is no longer public.",
+                            )
+                          }
+                          className="font-semibold text-red-700 hover:text-red-900 disabled:opacity-60"
+                        >
+                          Close listing
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </DashboardShell>
   );
 }

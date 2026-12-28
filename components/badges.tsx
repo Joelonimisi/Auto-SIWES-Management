@@ -1,4 +1,4 @@
-import type { VerificationStatus } from "@/lib/types";
+import type { PlacementStatus, VerificationStatus } from "@/lib/types";
 
 export function VerifiedBadge({ status }: { status: VerificationStatus }) {
   if (status === "verified") {
@@ -40,5 +40,54 @@ export function SampleDataNotice({ className = "" }: { className?: string }) {
       fictional examples shown while the platform is being built. Real, verified
       placements will replace them before launch — do not apply to these.
     </div>
+  );
+}
+
+
+const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
+  pending: "Verification pending",
+  verified: "Verified organisation",
+  rejected: "Verification rejected",
+  suspended: "Suspended",
+};
+
+export function VerificationStatusBadge({ status }: { status: VerificationStatus }) {
+  const styles: Record<VerificationStatus, string> = {
+    verified: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    pending: "bg-amber-50 text-amber-800 ring-amber-200",
+    rejected: "bg-red-50 text-red-800 ring-red-200",
+    suspended: "bg-red-50 text-red-800 ring-red-200",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${styles[status]}`}
+    >
+      {VERIFICATION_LABELS[status]}
+    </span>
+  );
+}
+
+export const PLACEMENT_STATUS_LABELS: Record<PlacementStatus, string> = {
+  draft: "Draft",
+  pending_review: "Pending review",
+  approved: "Live",
+  rejected: "Rejected",
+  closed: "Closed",
+};
+
+export function PlacementStatusBadge({ status }: { status: PlacementStatus }) {
+  const styles: Record<PlacementStatus, string> = {
+    approved: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+    pending_review: "bg-amber-50 text-amber-800 ring-amber-200",
+    draft: "bg-neutral-100 text-neutral-700 ring-neutral-300",
+    rejected: "bg-red-50 text-red-800 ring-red-200",
+    closed: "bg-neutral-100 text-neutral-500 ring-neutral-300",
+  };
+  return (
+    <span
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${styles[status]}`}
+    >
+      {PLACEMENT_STATUS_LABELS[status]}
+    </span>
   );
 }

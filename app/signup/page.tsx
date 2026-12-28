@@ -24,6 +24,8 @@ export default function SignupPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -32,9 +34,7 @@ export default function SignupPage() {
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setNotice(
-        "Accounts are not switched on yet. This form activates once the database is connected (Week 2).",
-      );
+      setNotice("Accounts are not switched on in this build.");
       return;
     }
 
@@ -42,7 +42,13 @@ export default function SignupPage() {
     const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName, role } },
+      options: {
+        data: { full_name: fullName, role },
+        // Confirmation links must return to this deployment, not the
+        // Supabase Site URL default (localhost). The production URL must
+        // also be listed under Supabase Auth -> Redirect URLs.
+        emailRedirectTo: `${window.location.origin}/login`,
+      },
     });
 
     if (signUpError) {
@@ -64,7 +70,30 @@ export default function SignupPage() {
       router.push(role === "company" ? "/company/dashboard" : "/dashboard");
     } else {
       setSubmitting(false);
+      setAwaitingConfirmation(true);
       setNotice("Account created. Check your email to confirm your address, then log in.");
+    }
+  }
+
+  async function handleResend() {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase || !email) return;
+    setResending(true);
+    setError(null);
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    });
+    setResending(false);
+    if (resendError) {
+      setError(
+        resendError.message.toLowerCase().includes("rate")
+          ? "Too many emails sent. Wait a minute, then try again."
+          : resendError.message,
+      );
+    } else {
+      setNotice(`Confirmation email resent to ${email}. Check your inbox and spam folder.`);
     }
   }
 
@@ -173,6 +202,20 @@ export default function SignupPage() {
         >
           {submitting ? "Creating account…" : "Create account"}
         </button>
+
+        {awaitingConfirmation && (
+          <p className="text-center text-sm text-neutral-600">
+            Didn&apos;t get the email?{" "}
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void handleResend()}
+              className="font-semibold text-emerald-800 hover:text-emerald-900 disabled:opacity-60"
+            >
+              {resending ? "Resending…" : "Resend confirmation email"}
+            </button>
+          </p>
+        )}
 
         <p className="text-center text-sm text-neutral-600">
           Already have an account?{" "}

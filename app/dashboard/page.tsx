@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SampleDataNotice } from "@/components/badges";
+import { RequireRole } from "@/components/require-role";
 import { ComingSoonCard, DashboardShell } from "@/components/dashboard-shell";
 import {
   APPLICATION_STATUS_LABELS,
@@ -38,11 +39,12 @@ const SAMPLE_APPLICATIONS: {
 
 export default function StudentDashboardPage() {
   return (
+    <RequireRole roles={["student", "admin"]}>
     <DashboardShell
       title="Student dashboard"
-      description="Your applications, saved placements, and documents in one place. The tracker below is a sample preview — real applications arrive in Week 3, once accounts and the database are connected."
+      description="Your applications, saved placements, and documents in one place. The tracker below is a sample preview — real applications arrive in Week 3."
       navItems={[
-        { label: "Overview", active: true },
+        { label: "Overview", href: "/dashboard", active: true },
         { label: "My applications", comingIn: "Week 3" },
         { label: "Saved placements", comingIn: "Week 3" },
         { label: "Document vault", comingIn: "Week 3" },
@@ -98,6 +100,7 @@ export default function StudentDashboardPage() {
         to see how listings and filters work.
       </p>
     </DashboardShell>
+    </RequireRole>
   );
 }
 

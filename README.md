@@ -18,9 +18,10 @@ verified listings, then widen Nigeria-wide. Full plan: [`MVP_PLAN.md`](./MVP_PLA
 - **Tailwind CSS v4** — design system.
 - **Supabase** — Postgres, Auth, private Storage for student documents,
   Row Level Security.
-- **Vercel** — hosting (later; nothing is deployed yet).
+- **Vercel** — hosting. Live at https://auto-siwes-management.vercel.app
+  (production auto-deploys from GitHub `main`).
 
-## Status: Week 1 foundation + live Supabase connected (2026-12-28)
+## Status: Week 2 supply side built locally (2026-12-28) — not yet pushed/deployed
 
 The live Supabase project (`auto-siwes-management`) is connected:
 `0001_init.sql` and `seed.sql` were applied on 2026-12-28, and the public
@@ -39,16 +40,56 @@ Built:
   Only approved, unexpired placements from verified companies ever render
   publicly, from either source.
 - Login and signup pages with student/company role choice, wired to Supabase
-  Auth. A `profiles` row is created on signup/login (`lib/profile.ts`);
-  [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql)
-  adds the equivalent database trigger and still needs to be run once in
-  the Supabase SQL editor.
-- Student / company / admin dashboard shells with clearly-labelled sample
-  previews and Week 2–3 placeholders.
+  Auth. A `profiles` row is created on signup/login (`lib/profile.ts`) and
+  by the `0002` database trigger (applied live 2026-12-28; Joel completed
+  the live signup/login test and admin promotion).
+- Student dashboard shell with clearly-labelled sample preview (Week 3);
+  company and admin areas are real from Week 2 (above).
 - Full database schema with RLS: [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql),
   plus matching sample data in [`supabase/seed.sql`](./supabase/seed.sql).
 - Supabase client helpers (`lib/supabase/`) that degrade gracefully when env
   vars are absent — the app builds and runs with no `.env` at all.
+
+
+Week 2 (built locally 2026-12-28, pending push + migration 0003):
+
+- [x] Company onboarding: company-role users register their organisation
+  (name, industry, state/city, address, website, official email, CAC),
+  created as `pending` with the creator as owner; slug collisions retry
+  with a suffix. Company dashboard shows verification status
+  (pending/verified/rejected/suspended) and placements with statuses;
+  profile editing covers non-verification fields only (guard trigger
+  blocks self-verification).
+- [x] Placement posting: create/edit with all schema fields, courses,
+  draft vs submit-for-review, withdraw, close listing. Deadline required;
+  no-fees attestation checkbox required to submit (UI-enforced — no
+  attestation column in the schema) and obvious fee-demand language is
+  blocked in the form. Editing a live placement sends it back to review.
+- [x] Admin area: stats, pending-company queue (verify/reject with audit
+  reason), pending-placement queue (approve/reject; approve disabled
+  until the company is verified), all-companies and all-placements lists
+  with suspend/close actions. Every action writes `admin_audit_log`.
+- [x] Route protection: `/company/*` company-or-admin, `/admin` admin
+  only, `/dashboard` signed-in students/admin; unauthenticated visitors
+  go to `/login?next=…`, wrong roles get a clear message. Sessions stay
+  in localStorage and authenticated queries run client-side under RLS,
+  so `@supabase/ssr` is not needed yet (see `lib/auth.tsx`).
+- [x] Auth polish: signup/resend use
+  `emailRedirectTo = <origin>/login`; resend-confirmation on signup and
+  on unconfirmed login; clearer login errors. **Supabase dashboard step:**
+  Authentication → URL Configuration → Site URL =
+  `https://auto-siwes-management.vercel.app` and add the same URL (plus
+  `http://localhost:3000/login` for local dev) under Redirect URLs.
+- [ ] **Run `supabase/migrations/0003_week2_company_creator_read.sql`** in
+  the SQL editor before testing company onboarding live. Embedded-Postgres
+  policy tests (26 checks) caught that without it, the creator cannot
+  join their own pending company: the `company_members` insert policy's
+  subquery is blocked by the companies SELECT policy. With 0003 all 26
+  pass, including self-verification/self-approval guards and audit-log
+  restrictions.
+- [ ] Live test after push/deploy: company signup → onboarding → post
+  placement → admin verifies company → admin approves placement → listing
+  appears publicly.
 
 **The listings currently in the database are fictional sample data**
 (descriptions begin "Sample listing."), labelled as such on every page via
@@ -59,7 +100,7 @@ never present them as real placements.
 Roadmap (from `MVP_PLAN.md`):
 
 - **Week 2 — supply side:** company registration + verification, placement
-  posting, admin approval queues.
+  posting, admin approval queues. (Built locally; see checklist above.)
 - **Week 3 — demand side:** student profile + document vault, apply flow,
   application tracker + timeline, company applicant review, notifications.
 - **Week 4 — trust & launch:** reports/moderation, deadline auto-close,
@@ -88,18 +129,20 @@ npm run typecheck  # tsc --noEmit
 ## Supabase connection
 
 Already done for the live project on 2026-12-28: project created,
-`0001_init.sql` + `seed.sql` applied, `.env.local` written locally
-(gitignored, never commit it). One step remains: run
-[`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql)
-once in the SQL editor so every new auth user gets a `profiles` row at the
-database level (the app backstops this on signup/login meanwhile).
+`0001_init.sql` + `seed.sql` + `0002_auth_profile_trigger.sql` applied,
+`.env.local` written locally (gitignored, never commit it), deployed to
+Vercel. Remaining dashboard steps: run
+[`supabase/migrations/0003_week2_company_creator_read.sql`](./supabase/migrations/0003_week2_company_creator_read.sql)
+in the SQL editor (required for company onboarding), and set the Auth
+Site URL / Redirect URLs as described in the Week 2 checklist.
 
 To recreate from scratch:
 
 1. Create a project at [supabase.com](https://supabase.com) (free tier is fine).
 2. In the Supabase dashboard, open **SQL Editor** and run
    [`supabase/migrations/0001_init.sql`](./supabase/migrations/0001_init.sql),
-   then [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql).
+   then [`supabase/migrations/0002_auth_profile_trigger.sql`](./supabase/migrations/0002_auth_profile_trigger.sql),
+   then [`supabase/migrations/0003_week2_company_creator_read.sql`](./supabase/migrations/0003_week2_company_creator_read.sql).
    This creates all tables, enums, indexes, RLS policies, guard triggers,
    the private `student-documents` storage bucket, and the profile trigger.
 3. (Optional, for sample data in the database) run
@@ -135,12 +178,14 @@ app/                  Routes (App Router)
   placements/         List (search/filter) + [slug] detail
   login/ signup/      Auth pages (student/company role choice)
   dashboard/          Student shell (Week 3 features previewed)
-  company/dashboard/  Company shell (Week 2–3 previewed)
-  admin/              Admin shell (Week 2/4 previewed)
-components/           Header, footer, placement card, badges, dashboard shell
+  company/            Dashboard + onboarding, profile, placement new/edit
+  admin/              Stats, approval queues, all companies/placements
+components/           Header, footer, cards, badges, forms, route guard
 lib/
   types.ts            Domain types mirroring the SQL schema
   placements.ts       Server data layer: live Supabase reads, seed fallback
+  auth.tsx            Client auth state (session + profile role)
+  company.ts          Company/placement/admin data layer (RLS, audit log)
   profile.ts          Ensures a profiles row exists after signup/login
   seed-data.ts        Fictional sample listings (offline fallback data)
   format.ts           Stipend/date/work-mode formatting
@@ -148,6 +193,7 @@ lib/
 supabase/
   migrations/0001_init.sql   Schema + RLS + storage bucket
   migrations/0002_auth_profile_trigger.sql  profiles row on signup
+  migrations/0003_week2_company_creator_read.sql  creator reads own company
   seed.sql                   Sample data matching lib/seed-data.ts
 proxy.ts              Real 404 status for unknown/hidden placement slugs
 MVP_PLAN.md           The full MVP plan this build follows

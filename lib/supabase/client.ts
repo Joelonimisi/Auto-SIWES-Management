@@ -8,8 +8,8 @@ let browserClient: SupabaseClient | null = null;
  * Returns null when Supabase env vars are not set yet — callers must handle
  * the null case (Week 1 sample-data mode) instead of crashing.
  *
- * Week 2 note: when auth lands, swap this for @supabase/ssr so sessions are
- * stored in cookies and readable from Server Components.
+ * Sessions live in localStorage; authenticated areas fetch client-side
+ * under RLS (see lib/auth.tsx for why @supabase/ssr is not needed yet).
  */
 export function createBrowserSupabaseClient(): SupabaseClient | null {
   if (!isSupabaseConfigured) return null;

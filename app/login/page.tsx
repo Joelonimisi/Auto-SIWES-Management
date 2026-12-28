@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthNotConnectedNotice } from "@/components/auth-notice";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -13,12 +14,24 @@ const inputClasses =
 const labelClasses = "block text-sm font-medium text-neutral-800";
 
 export default function LoginPage() {
+  return (
+    <Suspense>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = searchParams.get("next");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -27,9 +40,7 @@ export default function LoginPage() {
 
     const supabase = createBrowserSupabaseClient();
     if (!supabase) {
-      setNotice(
-        "Accounts are not switched on yet. This form activates once the database is connected (Week 2).",
-      );
+      setNotice("Accounts are not switched on in this build.");
       return;
     }
 
@@ -41,7 +52,17 @@ export default function LoginPage() {
 
     if (signInError || !data.user) {
       setSubmitting(false);
-      setError(signInError?.message ?? "Login failed. Please try again.");
+      const message = signInError?.message ?? "Login failed. Please try again.";
+      if (message.toLowerCase().includes("email not confirmed")) {
+        setNeedsConfirmation(true);
+        setError(
+          "Your email address is not confirmed yet. Tap the link in the confirmation email, or resend it below.",
+        );
+      } else if (message.toLowerCase().includes("invalid login credentials")) {
+        setError("That email and password do not match an account. Check both and try again.");
+      } else {
+        setError(message);
+      }
       return;
     }
     // Make sure the profiles row exists (email-confirmation signups get
@@ -54,9 +75,34 @@ export default function LoginPage() {
       );
       return;
     }
-    if (role === "company") router.push("/company/dashboard");
+    // Honour ?next= from the route guard, internal paths only.
+    if (nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")) {
+      router.push(nextPath);
+    } else if (role === "company") router.push("/company/dashboard");
     else if (role === "admin") router.push("/admin");
     else router.push("/dashboard");
+  }
+
+  async function handleResend() {
+    const supabase = createBrowserSupabaseClient();
+    if (!supabase || !email) return;
+    setResending(true);
+    const { error: resendError } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: `${window.location.origin}/login` },
+    });
+    setResending(false);
+    if (resendError) {
+      setError(
+        resendError.message.toLowerCase().includes("rate")
+          ? "Too many emails sent. Wait a minute, then try again."
+          : resendError.message,
+      );
+    } else {
+      setError(null);
+      setNotice(`Confirmation email resent to ${email}. Check your inbox and spam folder.`);
+    }
   }
 
   return (
@@ -123,6 +169,19 @@ export default function LoginPage() {
         >
           {submitting ? "Logging in…" : "Log in"}
         </button>
+
+        {needsConfirmation && (
+          <p className="text-center text-sm text-neutral-600">
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void handleResend()}
+              className="font-semibold text-emerald-800 hover:text-emerald-900 disabled:opacity-60"
+            >
+              {resending ? "Resending…" : "Resend confirmation email"}
+            </button>
+          </p>
+        )}
 
         <p className="text-center text-sm text-neutral-600">
           New here?{" "}

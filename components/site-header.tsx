@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { dashboardPathForRole, useAuth } from "@/lib/auth";
 import { useState } from "react";
 
 const NAV_LINKS = [
@@ -13,7 +14,15 @@ const NAV_LINKS = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { loading, user, profile, signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  async function handleSignOut() {
+    setMenuOpen(false);
+    await signOut();
+    router.push("/");
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white">
@@ -45,18 +54,38 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          <Link
-            href="/login"
-            className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/signup"
-            className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
-          >
-            Sign up
-          </Link>
+          {!loading && user && profile ? (
+            <>
+              <Link
+                href={dashboardPathForRole(profile.role)}
+                className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+              >
+                Dashboard
+              </Link>
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                className="rounded-md border border-neutral-300 px-4 py-2 text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-50"
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-md px-3 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100"
+              >
+                Log in
+              </Link>
+              <Link
+                href="/signup"
+                className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-emerald-900"
+              >
+                Sign up
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -107,20 +136,41 @@ export function SiteHeader() {
               </li>
             ))}
             <li className="flex gap-2 pt-2">
-              <Link
-                href="/login"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-md border border-neutral-300 px-4 py-2.5 text-center text-sm font-medium text-neutral-800"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/signup"
-                onClick={() => setMenuOpen(false)}
-                className="flex-1 rounded-md bg-emerald-800 px-4 py-2.5 text-center text-sm font-semibold text-white"
-              >
-                Sign up
-              </Link>
+              {!loading && user && profile ? (
+                <>
+                  <Link
+                    href={dashboardPathForRole(profile.role)}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-md bg-emerald-800 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Dashboard
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => void handleSignOut()}
+                    className="flex-1 rounded-md border border-neutral-300 px-4 py-2.5 text-center text-sm font-medium text-neutral-800"
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-md border border-neutral-300 px-4 py-2.5 text-center text-sm font-medium text-neutral-800"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/signup"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex-1 rounded-md bg-emerald-800 px-4 py-2.5 text-center text-sm font-semibold text-white"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              )}
             </li>
           </ul>
         </nav>
