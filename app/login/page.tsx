@@ -136,9 +136,17 @@ function LoginForm() {
         </div>
 
         <div>
-          <label htmlFor="password" className={labelClasses}>
-            Password
-          </label>
+          <div className="flex items-baseline justify-between gap-4">
+            <label htmlFor="password" className={labelClasses}>
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-sm font-semibold text-emerald-800 hover:text-emerald-900"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             id="password"
             type="password"

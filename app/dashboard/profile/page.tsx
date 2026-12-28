@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AccountSecuritySection } from "@/components/account-security";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
   Field,
@@ -210,6 +211,7 @@ function StudentProfileForm() {
           </button>
         </form>
       )}
+      {!loading && <AccountSecuritySection />}
     </DashboardShell>
   );
 }

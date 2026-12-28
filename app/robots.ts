@@ -16,6 +16,8 @@ export default function robots(): MetadataRoute.Robots {
           "/admin",
           "/login",
           "/signup",
+          "/forgot-password",
+          "/reset-password",
           "/api",
         ],
       },

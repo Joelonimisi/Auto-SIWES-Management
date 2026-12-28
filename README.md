@@ -79,6 +79,17 @@ Week 2 (pushed, auto-deployed, and live-tested by Joel 2026-12-28 — "all worki
   Authentication → URL Configuration → Site URL =
   `https://auto-siwes-management.vercel.app` and add the same URL (plus
   `http://localhost:3000/login` for local dev) under Redirect URLs.
+- [x] Forgot/reset password (added 2026-12-28 after Joel spotted it was
+  missing): "Forgot password?" on `/login` → `/forgot-password`
+  (anti-enumeration: same neutral "if an account exists…" message either
+  way) → recovery email → `/reset-password` (handles implicit hash tokens,
+  `PASSWORD_RECOVERY`, expired-link state, and PKCE `?code=`; signs the
+  recovery session out after a successful reset). The same page is
+  change-password for signed-in users, linked from student/company
+  profile pages. **Supabase dashboard step:** Redirect URLs must also
+  include `https://auto-siwes-management.vercel.app/reset-password`
+  (plus `http://localhost:3000/reset-password` for local dev), or reset
+  links fall back to the Site URL and land in the wrong place.
 - [x] **Ran `supabase/migrations/0003_week2_company_creator_read.sql`**
   (Joel, 2026-12-28). Embedded-Postgres policy tests (26 checks) caught
   that without it, the creator cannot join their own pending company.
@@ -224,7 +235,8 @@ dashboard step: run
 [`supabase/migrations/0005_week4.sql`](./supabase/migrations/0005_week4.sql)
 in the SQL editor (reports hardening + deadline auto-close). (Auth Site
 URL / Redirect URLs: see the Week 2 checklist and `LAUNCH.md` §2 — set
-them if confirmation emails still point at localhost.)
+them if confirmation emails still point at localhost; the list must
+include `/reset-password` for password-reset links.)
 
 To recreate from scratch:
 
@@ -272,6 +284,7 @@ app/                  Routes (App Router)
   page.tsx            Landing
   placements/         List (search/filter) + [slug] detail
   login/ signup/      Auth pages (student/company role choice)
+  forgot-password/ reset-password/  Password recovery + change password
   dashboard/          Student: overview, applications, saved, documents, profile, notifications
   company/            Dashboard + onboarding, profile, placement new/edit, applicants, notifications
   admin/              Stats, reports queue, approval queues, all companies/placements

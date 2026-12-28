@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { AccountSecuritySection } from "@/components/account-security";
 import { VerificationStatusBadge } from "@/components/badges";
 import { CompanyForm, companyToInput } from "@/components/company-form";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -102,6 +103,7 @@ function CompanyProfile() {
           </div>
         </>
       )}
+      {!loading && <AccountSecuritySection />}
     </DashboardShell>
   );
 }

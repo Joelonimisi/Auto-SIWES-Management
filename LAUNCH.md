@@ -29,10 +29,16 @@ Verify before inviting real users:
 - [ ] Supabase → Authentication → URL Configuration:
       - Site URL = `https://auto-siwes-management.vercel.app`
         (or the custom domain once step 7 is done)
-      - Redirect URLs include `https://auto-siwes-management.vercel.app/login`
-        and `http://localhost:3000/login` (local dev)
+      - Redirect URLs include `https://auto-siwes-management.vercel.app/login`,
+        `https://auto-siwes-management.vercel.app/reset-password`,
+        `http://localhost:3000/login` and
+        `http://localhost:3000/reset-password` (local dev)
 - [ ] Test: sign up with a fresh email alias → confirmation link lands on
       the live site login page, not localhost.
+- [ ] Test: "Forgot password?" on `/login` → reset email arrives → link
+      lands on `/reset-password` on the live site → set a new password →
+      log in with it. (If the link lands on the homepage or localhost,
+      the `/reset-password` Redirect URL above is missing.)
 
 ## 3. Real listings: seed 20–30 verified placements **[Joel, Maverick helps]**
 
