@@ -6,9 +6,8 @@
  * Email is OFF by default. It activates only when both env vars are set
  * (in Vercel → Project → Settings → Environment Variables; see LAUNCH.md):
  *   RESEND_API_KEY  — from resend.com → API Keys
- *   EMAIL_FROM      — e.g. "SIWES Placements <notifications@yourdomain.com>"
- *                     (domain must be verified in Resend, or use their test
- *                     sender while developing)
+ *   EMAIL_FROM      — production: "SIWES Placements <noreply@siwesmanager.cv>"
+ *                     (siwesmanager.cv verified in Resend 2026-12-28)
  * The notify route additionally needs SUPABASE_SERVICE_ROLE_KEY (server
  * only) to look up recipient email addresses from Supabase Auth.
  */
@@ -20,7 +19,7 @@ export function isEmailConfigured(): boolean {
 export function siteUrl(): string {
   return (
     process.env.NEXT_PUBLIC_SITE_URL ??
-    "https://auto-siwes-management.vercel.app"
+    "https://siwesmanager.cv"
   ).replace(/\/$/, "");
 }
 

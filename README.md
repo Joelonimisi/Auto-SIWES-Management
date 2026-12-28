@@ -18,10 +18,11 @@ verified listings, then widen Nigeria-wide. Full plan: [`MVP_PLAN.md`](./MVP_PLA
 - **Tailwind CSS v4** — design system.
 - **Supabase** — Postgres, Auth, private Storage for student documents,
   Row Level Security.
-- **Vercel** — hosting. Live at https://auto-siwes-management.vercel.app
-  (production auto-deploys from GitHub `main`).
+- **Vercel** — hosting. Live at https://siwesmanager.cv (www redirects
+  to the apex; https://auto-siwes-management.vercel.app still works as a
+  fallback). Production auto-deploys from GitHub `main`.
 
-## Status: Week 4 trust & launch built locally (2026-12-28) — not yet pushed/deployed
+## Status: Weeks 1–4 live; custom domain + email done (2026-12-28)
 
 The live Supabase project (`auto-siwes-management`) is connected:
 `0001_init.sql` and `seed.sql` were applied on 2026-12-28, and the public
@@ -75,10 +76,11 @@ Week 2 (pushed, auto-deployed, and live-tested by Joel 2026-12-28 — "all worki
   so `@supabase/ssr` is not needed yet (see `lib/auth.tsx`).
 - [x] Auth polish: signup/resend use
   `emailRedirectTo = <origin>/login`; resend-confirmation on signup and
-  on unconfirmed login; clearer login errors. **Supabase dashboard step:**
-  Authentication → URL Configuration → Site URL =
-  `https://auto-siwes-management.vercel.app` and add the same URL (plus
-  `http://localhost:3000/login` for local dev) under Redirect URLs.
+  on unconfirmed login; clearer login errors. **Supabase dashboard
+  (done 2026-12-28):** Authentication → URL Configuration → Site URL =
+  `https://siwesmanager.cv`, Redirect URLs include
+  `https://siwesmanager.cv/login` (plus the vercel.app fallback URLs and
+  localhost for local dev).
 - [x] Forgot/reset password (added 2026-12-28 after Joel spotted it was
   missing): "Forgot password?" on `/login` → `/forgot-password`
   (anti-enumeration: same neutral "if an account exists…" message either
@@ -86,10 +88,10 @@ Week 2 (pushed, auto-deployed, and live-tested by Joel 2026-12-28 — "all worki
   `PASSWORD_RECOVERY`, expired-link state, and PKCE `?code=`; signs the
   recovery session out after a successful reset). The same page is
   change-password for signed-in users, linked from student/company
-  profile pages. **Supabase dashboard step:** Redirect URLs must also
-  include `https://auto-siwes-management.vercel.app/reset-password`
-  (plus `http://localhost:3000/reset-password` for local dev), or reset
-  links fall back to the Site URL and land in the wrong place.
+  profile pages. Redirect URLs include
+  `https://siwesmanager.cv/reset-password` (added 2026-12-28; plus
+  localhost for local dev), or reset links fall back to the Site URL and
+  land in the wrong place. Live reset-email round trip still to test.
 - [x] **Ran `supabase/migrations/0003_week2_company_creator_read.sql`**
   (Joel, 2026-12-28). Embedded-Postgres policy tests (26 checks) caught
   that without it, the creator cannot join their own pending company.
@@ -148,7 +150,7 @@ an `isSample` flag detected at mapping time — the labelling switches itself
 off once real listings replace them. Delete the seed rows before launch;
 never present them as real placements.
 
-Week 4 (built locally 2026-12-28, pending push + migration 0005):
+Week 4 (pushed, auto-deployed, migration 0005 run by Joel 2026-12-28):
 
 - [x] Reporting: signed-in users report a placement or organisation from
   the placement page (reason categories incl. "asked for a fee", details,
@@ -163,7 +165,8 @@ Week 4 (built locally 2026-12-28, pending push + migration 0005):
   scheduled daily 00:15 UTC via pg_cron when available (guarded; enable
   pg_cron in the dashboard and re-run 0005 if needed). Company dashboard
   shows deadline-passed/expired state either way.
-- [x] Email notifications, code-only and **off by default**: Resend via
+- [x] Email notifications (configured live 2026-12-28; off by default
+  in code until env vars are set): Resend via
   HTTP API behind `RESEND_API_KEY` + `EMAIL_FROM` (+
   `SUPABASE_SERVICE_ROLE_KEY` for recipient lookup), all server-side.
   The client posts only an event type + row id to `/api/email/notify`
@@ -171,8 +174,11 @@ Week 4 (built locally 2026-12-28, pending push + migration 0005):
   checks they are a party to the event, requires the change to be fresh
   (15 min), re-reads the row, and derives recipient/content server-side.
   Triggers: new application → company, status change → student, company
-  verified → company, placement approved → company. Setup: `LAUNCH.md` §5.
-  Never put the keys in chat or git — Vercel env vars only.
+  verified → company, placement approved → company. Live setup done
+  2026-12-28: siwesmanager.cv verified in Resend, Supabase custom SMTP
+  sender `SIWES Placements <noreply@siwesmanager.cv>`, Vercel env vars
+  set (Production + Preview) — see `LAUNCH.md` §5. Never put the keys in
+  chat or git — Vercel env vars only.
 - [x] Launch pages/polish: `/privacy` and `/terms` (plain language,
   Nigeria-appropriate, students-never-pay rule, document handling),
   footer legal links, SEO metadata + OpenGraph/Twitter cards, generated
@@ -189,9 +195,10 @@ Week 4 (built locally 2026-12-28, pending push + migration 0005):
   (target list, company outreach template, verification steps), sample
   removal, Resend setup, support contact, custom domain, backups, and a
   go-live smoke test.
-- [ ] **Run `supabase/migrations/0005_week4.sql`** in the SQL editor
-  before/just after pushing (safe to re-run). Embedded-Postgres policy
-  tests cover report isolation, admin actions, and auto-close.
+- [x] **Ran `supabase/migrations/0005_week4.sql`** (Joel, 2026-12-28, no
+  error). Embedded-Postgres policy tests cover report isolation, admin
+  actions, and auto-close. Confirming the pg_cron schedule under
+  Database → Cron is still open (`LAUNCH.md` §1).
 
 Roadmap (from `MVP_PLAN.md`):
 
@@ -201,9 +208,10 @@ Roadmap (from `MVP_PLAN.md`):
   application tracker + timeline, company applicant review, notifications.
   (Live and tested 2026-12-28.)
 - **Week 4 — trust & launch:** reports/moderation, deadline auto-close,
-  email notifications (off until Resend is configured), launch pages,
-  sample-removal tooling, `LAUNCH.md`. Seeding 20–30 real verified
-  listings is the remaining launch work — see `LAUNCH.md`.
+  email notifications (Resend + custom SMTP live on siwesmanager.cv since
+  2026-12-28), launch pages, sample-removal tooling, `LAUNCH.md`.
+  Seeding 20–30 real verified listings is the remaining launch work —
+  see `LAUNCH.md`.
 
 ## Run locally
 
@@ -228,15 +236,11 @@ npm run typecheck  # tsc --noEmit
 ## Supabase connection
 
 Already done for the live project on 2026-12-28: project created,
-`0001_init.sql` + `seed.sql` + `0002_auth_profile_trigger.sql` +
-`0003_week2_company_creator_read.sql` + `0004_week3.sql` applied, `.env.local` written
-locally (gitignored, never commit it), deployed to Vercel. Remaining
-dashboard step: run
-[`supabase/migrations/0005_week4.sql`](./supabase/migrations/0005_week4.sql)
-in the SQL editor (reports hardening + deadline auto-close). (Auth Site
-URL / Redirect URLs: see the Week 2 checklist and `LAUNCH.md` §2 — set
-them if confirmation emails still point at localhost; the list must
-include `/reset-password` for password-reset links.)
+migrations `0001`–`0005` + `seed.sql` applied, `.env.local` written
+locally (gitignored, never commit it), deployed to Vercel at
+https://siwesmanager.cv. Auth Site URL / Redirect URLs point at the
+custom domain (`LAUNCH.md` §2); the live password-reset email round
+trip is still to test.
 
 To recreate from scratch:
 
@@ -259,9 +263,9 @@ To recreate from scratch:
    | `NEXT_PUBLIC_SUPABASE_URL` | Browser + server Supabase clients |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Publishable/anon key. Browser + server clients (RLS protects data) |
    | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Bypasses RLS — never expose to the browser or commit it. Needed by the email notify route for recipient lookup. |
-   | `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/sitemap/email links. Defaults to the Vercel URL. |
+   | `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/sitemap/email links. Defaults to https://siwesmanager.cv; set in Vercel (Production + Preview). |
    | `RESEND_API_KEY` | Server only. Email notifications stay off unless set (with `EMAIL_FROM`). See `LAUNCH.md` §5. |
-   | `EMAIL_FROM` | Sender identity for notification email, e.g. `SIWES Placements <notifications@yourdomain.com>`. |
+   | `EMAIL_FROM` | Sender identity for notification email. Production: `SIWES Placements <noreply@siwesmanager.cv>`. |
 
 5. Restart `npm run dev`. Public pages read live data; signup/login work
    against Supabase Auth.

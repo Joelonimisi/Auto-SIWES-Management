@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { getPlacements } from "@/lib/placements";
 
 const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://auto-siwes-management.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://siwesmanager.cv"
 ).replace(/\/$/, "");
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

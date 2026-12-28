@@ -4,35 +4,37 @@ Owner tags: **[Joel]** = only Joel can do it (accounts, outreach, decisions).
 **[Maverick]** = Maverick can do it on request. **[Either]** = whoever gets
 there first. Nothing here has been done yet unless ticked.
 
-The platform is functionally complete (Weeks 1–4). Launch is now mostly
-about real listings and trust, not code.
+The platform is functionally complete (Weeks 1–4) and live at
+**https://siwesmanager.cv** (custom domain + email set up 2026-12-28;
+https://auto-siwes-management.vercel.app still works as a fallback).
+Launch is now mostly about real listings and trust, not code.
 
 ---
 
-## 1. Database: run migration 0005 **[Joel]**
+## 1. Database: migration 0005 — done 2026-12-28, pg_cron check open
 
-- [ ] Supabase → SQL Editor → run `supabase/migrations/0005_week4.sql`
-      (reports hardening + deadline auto-close + pg_cron schedule).
-      Safe to re-run. It prints how many expired placements it closed.
-- [ ] If the output says pg_cron could not be created: Supabase dashboard →
-      Database → Extensions → enable **pg_cron**, then re-run 0005. Check
-      the schedule exists: `select jobname, schedule from cron.job;`
-      (expect `close-expired-placements`, `15 0 * * *`).
+- [x] Supabase → SQL Editor → ran `supabase/migrations/0005_week4.sql`
+      (Joel, 2026-12-28, no error reported; reports hardening + deadline
+      auto-close + pg_cron schedule). Safe to re-run.
+- [ ] Confirm the pg_cron schedule exists (Database → Cron, or
+      `select jobname, schedule from cron.job;` — expect
+      `close-expired-placements`, `15 0 * * *`). If missing: Database →
+      Extensions → enable **pg_cron**, then re-run 0005.
 - [ ] Confirm the sample-data warning shows in `/admin` (it should, until
       step 4).
 
-## 2. Supabase Auth URLs **[Joel]**
+## 2. Supabase Auth URLs — set 2026-12-28, live tests open
 
-Confirmation emails pointed at localhost during the first signup test.
-Verify before inviting real users:
+Confirmation emails pointed at localhost during the first signup test;
+URLs were fixed, then moved to the custom domain on 2026-12-28. Custom
+SMTP is also on: auth emails send from
+`SIWES Placements <noreply@siwesmanager.cv>` via Resend (§5).
 
-- [ ] Supabase → Authentication → URL Configuration:
-      - Site URL = `https://auto-siwes-management.vercel.app`
-        (or the custom domain once step 7 is done)
-      - Redirect URLs include `https://auto-siwes-management.vercel.app/login`,
-        `https://auto-siwes-management.vercel.app/reset-password`,
-        `http://localhost:3000/login` and
-        `http://localhost:3000/reset-password` (local dev)
+- [x] Supabase → Authentication → URL Configuration:
+      - Site URL = `https://siwesmanager.cv`
+      - Redirect URLs include `https://siwesmanager.cv/login`,
+        `https://siwesmanager.cv/reset-password`, the vercel.app
+        equivalents (fallback), and localhost URLs (local dev)
 - [ ] Test: sign up with a fresh email alias → confirmation link lands on
       the live site login page, not localhost.
 - [ ] Test: "Forgot password?" on `/login` → reset email arrives → link
@@ -74,7 +76,7 @@ in Lokoja — walk in with the site open on your phone).
 > no agents, and students never pay for placement.
 >
 > If [Organisation] takes SIWES students, you can post your placement free
-> at auto-siwes-management.vercel.app: register, we verify the
+> at siwesmanager.cv: register, we verify the
 > organisation, and your listing goes public with your deadline and slots.
 > Applications come to your dashboard with CVs attached — no WhatsApp
 > forwards to sort through.
@@ -117,26 +119,25 @@ Only after real listings exist (an empty site looks broken):
       fictional listings. **[Joel decision; Maverick implements]**
       Recommendation: keep until launch is stable, then remove.
 
-## 5. Email notifications (Resend) **[Joel sets up, code already done]**
+## 5. Email notifications (Resend) — configured live 2026-12-28
 
-Email is coded and **off by default**. It turns on when three env vars are
-set in Vercel. **Never paste the API key or service-role key in chat** —
-enter them directly in Vercel.
+Email is coded and **off by default** in code; it is ON in production
+since 2026-12-28. **Never paste the API key or service-role key in
+chat** — they live only in Vercel env vars (Joel pasted them himself).
 
-- [ ] Create a free account at resend.com.
-- [ ] Add and verify a sending domain (needs DNS records at your registrar)
-      — or, for testing only, use Resend's test sender
-      (`onboarding@resend.dev`), which only delivers to your own Resend
-      account email. Real student emails need a verified domain.
-- [ ] Resend → API Keys → create a key (sending access).
-- [ ] Supabase → Project Settings → API Keys → copy the **service_role**
-      secret key (server-only; used to look up recipient emails).
-- [ ] Vercel → project `auto-siwes-management` → Settings → Environment
-      Variables (Production), add:
-      - `RESEND_API_KEY` = the Resend key
-      - `EMAIL_FROM` = `SIWES Placements <notifications@yourdomain.com>`
-      - `SUPABASE_SERVICE_ROLE_KEY` = the Supabase service-role key
-- [ ] Redeploy (Vercel → Deployments → Redeploy, or push any commit).
+- [x] Resend account (signs in with GitHub).
+- [x] Sending domain `siwesmanager.cv` added and **Verified** in Resend
+      (DKIM/SPF/DMARC DNS records at ola.cv, 2026-12-28).
+- [x] Resend API key `auto-siwes-production` created (sending access).
+- [x] Supabase custom SMTP enabled: sender
+      `SIWES Placements <noreply@siwesmanager.cv>`, host
+      `smtp.resend.com`, username `resend` — auth emails (confirmation,
+      password reset) now send from the domain, not Supabase's default.
+- [x] Vercel env vars set (Production + Preview): `RESEND_API_KEY`,
+      `EMAIL_FROM` = `SIWES Placements <noreply@siwesmanager.cv>`,
+      `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` =
+      `https://siwesmanager.cv`.
+- [x] Redeployed; siwesmanager.cv verified live over HTTPS.
 - [ ] Test each trigger with your test accounts: apply (company gets
       email), shortlist (student gets email), verify a company, approve a
       placement. Check spam folder and Resend's dashboard logs.
@@ -149,22 +150,27 @@ work regardless.
 
 ## 6. Support contact **[Joel]**
 
-- [ ] Choose a support email (e.g. a dedicated Gmail, or an address on the
-      custom domain). The privacy policy promises contact details at
-      launch — publish it in the footer and update `/privacy` + `/terms`.
-      **[Maverick edits once Joel picks the address]**
+- [ ] Set up a support inbox — `support@siwesmanager.cv` forwarding to
+      Joel's Gmail (registrar forwarding or Cloudflare Email Routing).
+      Not set up yet, so the address is **not published anywhere** (it
+      would bounce). Once forwarding works, publish it in the footer and
+      update `/privacy` + `/terms` (privacy currently says contact
+      details are published with the public launch).
+      **[Maverick edits once forwarding is live]**
 - [ ] Decide who checks reports daily during launch week (fee-demand
       reports are the priority queue in `/admin`).
 
-## 7. Custom domain (optional, recommended) **[Joel buys, Maverick configures]**
+## 7. Custom domain — done 2026-12-28
 
-- [ ] Pick a name (e.g. `siwesplacements.ng` / `.com.ng` — check
-      availability; `.ng` domains via local registrars). The repo/product
-      name decision (keep Auto-SIWES-Management vs rebrand) belongs here.
-- [ ] Vercel → Settings → Domains → add domain, set DNS as instructed.
-- [ ] Update env `NEXT_PUBLIC_SITE_URL` to the domain; update Supabase Auth
-      Site URL + Redirect URLs (step 2); update Resend sending domain to
-      match. Redeploy.
+- [x] Joel bought `siwesmanager.cv` (registrar: ola.cv, renews
+      2027-12-28).
+- [x] Vercel → Domains: `siwesmanager.cv` (Production) +
+      `www.siwesmanager.cv` (307 redirect to apex); DNS records added at
+      ola.cv; HTTPS live; vercel.app address kept as fallback.
+- [x] `NEXT_PUBLIC_SITE_URL` = `https://siwesmanager.cv` in Vercel;
+      Supabase Auth Site URL + Redirect URLs updated (§2); Resend sending
+      domain verified (§5); redeployed and verified live.
+- [ ] Support inbox on the domain (§6) — the only domain item left.
 
 ## 8. Backup / export **[Either]**
 
@@ -213,7 +219,7 @@ On the live site, with fresh test accounts:
 
 - FUL/Kogi-first vs Nigeria-wide at launch (plan assumes FUL/Kogi-first).
 - Company self-posting after verification (built) vs admin-seeded only.
-- Product name / domain (step 7).
+- Product name (domain settled: siwesmanager.cv, §7).
 - Stipend display: exact amount vs range vs Paid/Unpaid (built: exact
   amount when paid).
 - Phase 2 candidates: school/coordinator portal, digital logbook,
