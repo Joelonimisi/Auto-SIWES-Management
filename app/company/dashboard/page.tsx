@@ -176,13 +176,21 @@ function CompanyDashboard() {
         <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
           <strong className="font-semibold">Verification was rejected.</strong>{" "}
           Check your organisation details are complete and accurate, update
-          your profile, and contact the admin to be reviewed again.
+          your profile, and email{" "}
+          <a href="mailto:support@siwesmanager.cv" className="font-semibold underline underline-offset-2">
+            support@siwesmanager.cv
+          </a>{" "}
+          to be reviewed again.
         </p>
       )}
       {company.verification_status === "suspended" && (
         <p className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-800">
           <strong className="font-semibold">This organisation is suspended.</strong>{" "}
-          Your placements are not visible publicly. Contact the admin.
+          Your placements are not visible publicly. Email{" "}
+          <a href="mailto:support@siwesmanager.cv" className="font-semibold underline underline-offset-2">
+            support@siwesmanager.cv
+          </a>{" "}
+          if you believe this is a mistake.
         </p>
       )}
 

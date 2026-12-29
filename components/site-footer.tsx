@@ -91,6 +91,14 @@ export function SiteFooter() {
                 Terms of use
               </Link>
             </li>
+            <li>
+              <a
+                href="mailto:support@siwesmanager.cv"
+                className="hover:text-emerald-800"
+              >
+                support@siwesmanager.cv
+              </a>
+            </li>
           </ul>
         </nav>
       </div>

@@ -59,10 +59,11 @@ export async function sendEmail(
 <p style="font-weight:700;font-size:17px;margin:0 0 20px">SIWES Placements</p>
 ${paragraphs}${cta}
 <p style="margin:32px 0 0;font-size:13px;color:#525252">Students never pay for placement through this platform. If anyone asks you for money for a placement, report it on the site and do not pay.</p>
+<p style="margin:8px 0 0;font-size:13px;color:#525252">Questions? Email <a href="mailto:support@siwesmanager.cv" style="color:#166534">support@siwesmanager.cv</a>.</p>
 </div>`;
   const text = message.cta
-    ? `${message.text}\n\n${message.cta.label}: ${message.cta.url}\n\nStudents never pay for placement through this platform.`
-    : `${message.text}\n\nStudents never pay for placement through this platform.`;
+    ? `${message.text}\n\n${message.cta.label}: ${message.cta.url}\n\nStudents never pay for placement through this platform. Questions? Email support@siwesmanager.cv.`
+    : `${message.text}\n\nStudents never pay for placement through this platform. Questions? Email support@siwesmanager.cv.`;
 
   try {
     const response = await fetch("https://api.resend.com/emails", {

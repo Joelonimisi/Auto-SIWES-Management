@@ -20,7 +20,7 @@ export default function TermsPage() {
         Terms of use
       </h1>
       <p className="mt-2 text-sm text-neutral-500">
-        Last updated 28 December 2026. By creating an account or using SIWES
+        Last updated 29 December 2026. By creating an account or using SIWES
         Placements, you agree to these terms.
       </p>
 
@@ -127,6 +127,22 @@ export default function TermsPage() {
             liable for losses arising from arrangements made outside the
             platform, including any payment a student makes to a third party
             despite the no-fees rule.
+          </p>
+        </section>
+
+        <section>
+          <h2 className="text-lg font-semibold text-neutral-900">Contact</h2>
+          <p className="mt-2">
+            Questions about these terms or a listing? Email{" "}
+            <a
+              href="mailto:support@siwesmanager.cv"
+              className="font-semibold text-emerald-800 hover:text-emerald-900"
+            >
+              support@siwesmanager.cv
+            </a>
+            . To report a placement or organisation — especially anyone
+            asking for money — use the report link on the placement page so
+            it reaches the admin queue.
           </p>
         </section>
 

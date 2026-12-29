@@ -20,7 +20,7 @@ export default function PrivacyPage() {
         Privacy policy
       </h1>
       <p className="mt-2 text-sm text-neutral-500">
-        Last updated 28 December 2026. This page explains, in plain language,
+        Last updated 29 December 2026. This page explains, in plain language,
         what we collect and why. It is written for Nigerian students and
         organisations using SIWES Placements.
       </p>
@@ -129,10 +129,15 @@ export default function PrivacyPage() {
             You can delete documents from your vault at any time, unless they
             are attached to a submitted application (so the organisation’s
             record stays complete). To delete your account and personal data,
-            or to ask what we hold about you, contact the platform admin —
-            contact details are published with the public launch. We will
-            handle requests in line with the Nigeria Data Protection Act
-            2023.
+            or to ask what we hold about you, email us at{" "}
+            <a
+              href="mailto:support@siwesmanager.cv"
+              className="font-semibold text-emerald-800 hover:text-emerald-900"
+            >
+              support@siwesmanager.cv
+            </a>
+            . We will handle requests in line with the Nigeria Data
+            Protection Act 2023.
           </p>
         </section>
 

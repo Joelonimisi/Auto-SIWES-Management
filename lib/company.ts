@@ -211,7 +211,7 @@ export async function createCompany(
     if (memberError) {
       return {
         company: null,
-        error: `Company created, but joining it failed (${memberError.message}). Contact the admin with company id ${id}.`,
+        error: `Company created, but joining it failed (${memberError.message}). Email support@siwesmanager.cv with company id ${id}.`,
       };
     }
 

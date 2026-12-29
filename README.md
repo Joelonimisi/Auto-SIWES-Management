@@ -22,7 +22,7 @@ verified listings, then widen Nigeria-wide. Full plan: [`MVP_PLAN.md`](./MVP_PLA
   to the apex; https://auto-siwes-management.vercel.app still works as a
   fallback). Production auto-deploys from GitHub `main`.
 
-## Status: Weeks 1–4 live; custom domain + email done (2026-12-28)
+## Status: Weeks 1–4 live; custom domain + email done (2026-12-28), support inbox done (2026-12-29)
 
 The live Supabase project (`auto-siwes-management`) is connected:
 `0001_init.sql` and `seed.sql` were applied on 2026-12-28, and the public
@@ -195,6 +195,12 @@ Week 4 (pushed, auto-deployed, migration 0005 run by Joel 2026-12-28):
   (target list, company outreach template, verification steps), sample
   removal, Resend setup, support contact, custom domain, backups, and a
   go-live smoke test.
+- [x] Support inbox: `support@siwesmanager.cv` forwards to Joel's Gmail
+  via ImprovMX free forwarding (MX + SPF at ola.cv; only the `support@`
+  alias, catch-all deleted). Verified 2026-12-29 with a delivered test
+  email. Receive-only — replies go out from Gmail, not `support@`.
+  Published in the footer, `/privacy`, `/terms`, and the
+  notification-email footer.
 - [x] **Ran `supabase/migrations/0005_week4.sql`** (Joel, 2026-12-28, no
   error). Embedded-Postgres policy tests cover report isolation, admin
   actions, and auto-close. Confirming the pg_cron schedule under

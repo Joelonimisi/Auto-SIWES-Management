@@ -148,15 +148,19 @@ What sends: new application → company; status change → student; company
 verified → company; placement approved → company. In-app notifications
 work regardless.
 
-## 6. Support contact **[Joel]**
+## 6. Support contact — inbox done 2026-12-29
 
-- [ ] Set up a support inbox — `support@siwesmanager.cv` forwarding to
-      Joel's Gmail (registrar forwarding or Cloudflare Email Routing).
-      Not set up yet, so the address is **not published anywhere** (it
-      would bounce). Once forwarding works, publish it in the footer and
-      update `/privacy` + `/terms` (privacy currently says contact
-      details are published with the public launch).
-      **[Maverick edits once forwarding is live]**
+- [x] Support inbox live: `support@siwesmanager.cv` forwards to Joel's
+      Gmail via ImprovMX (free plan; MX + SPF records at ola.cv).
+      Verified 2026-12-29 — test email delivered to Gmail. Only the
+      `support@` alias exists (catch-all deleted, so mail to other
+      addresses at the domain bounces). Receive-only: replies go out
+      from Joel's Gmail address, not from `support@` (ImprovMX free has
+      no SMTP sending).
+- [x] Published on the site: footer Legal column, `/privacy` contact
+      wording, `/terms` Contact section, notification-email footer, and
+      the company rejected/suspended banners. (Prepared locally
+      2026-12-29; goes live on the next push to `main`.)
 - [ ] Decide who checks reports daily during launch week (fee-demand
       reports are the priority queue in `/admin`).
 
@@ -170,7 +174,8 @@ work regardless.
 - [x] `NEXT_PUBLIC_SITE_URL` = `https://siwesmanager.cv` in Vercel;
       Supabase Auth Site URL + Redirect URLs updated (§2); Resend sending
       domain verified (§5); redeployed and verified live.
-- [ ] Support inbox on the domain (§6) — the only domain item left.
+- [x] Support inbox on the domain (§6) — ImprovMX forwarding live and
+      verified 2026-12-29.
 
 ## 8. Backup / export **[Either]**
 

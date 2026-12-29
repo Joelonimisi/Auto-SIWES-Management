@@ -476,7 +476,7 @@ export async function applyToPlacement(
     if (attachError) {
       return {
         applicationId: id,
-        error: `Application submitted, but attaching documents failed (${attachError.message}). Contact the admin so the organisation can still review you.`,
+        error: `Application submitted, but attaching documents failed (${attachError.message}). Email support@siwesmanager.cv so the organisation can still review you.`,
       };
     }
   }
