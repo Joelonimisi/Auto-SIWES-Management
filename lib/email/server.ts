@@ -1,19 +1,32 @@
 /**
- * Server-only email sending via Resend's HTTP API (no SDK dependency).
- * SERVER ONLY: never import from a Client Component — RESEND_API_KEY must
- * never reach the browser.
+ * Server-only email sending via Brevo's HTTP API (no SDK dependency),
+ * with Resend as fallback. SERVER ONLY: never import from a Client
+ * Component — API keys must never reach the browser.
  *
- * Email is OFF by default. It activates only when both env vars are set
- * (in Vercel → Project → Settings → Environment Variables; see LAUNCH.md):
- *   RESEND_API_KEY  — from resend.com → API Keys
+ * Email is OFF by default. It activates only when EMAIL_FROM plus one
+ * provider key are set (in Vercel → Project → Settings → Environment
+ * Variables; see LAUNCH.md):
+ *   BREVO_API_KEY   — from brevo.com → Settings → SMTP & API (preferred;
+ *                     Resend domain verification failed 2026-12-29 despite
+ *                     correct DNS, support ticket filed)
+ *   RESEND_API_KEY  — fallback, used only when BREVO_API_KEY is unset
  *   EMAIL_FROM      — production: "SIWES Placements <noreply@siwesmanager.cv>"
- *                     (siwesmanager.cv verified in Resend 2026-12-28)
  * The notify route additionally needs SUPABASE_SERVICE_ROLE_KEY (server
  * only) to look up recipient email addresses from Supabase Auth.
  */
 
 export function isEmailConfigured(): boolean {
-  return Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+  return Boolean(
+    (process.env.BREVO_API_KEY || process.env.RESEND_API_KEY) &&
+      process.env.EMAIL_FROM,
+  );
+}
+
+function parseFrom(value: string): { email: string; name?: string } {
+  const match = value.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (!match) return { email: value.trim() };
+  const name = match[1].replace(/^"|"$/g, "").trim();
+  return name ? { email: match[2].trim(), name } : { email: match[2].trim() };
 }
 
 export function siteUrl(): string {
@@ -66,24 +79,42 @@ ${paragraphs}${cta}
     : `${message.text}\n\nStudents never pay for placement through this platform. Questions? Email support@siwesmanager.cv.`;
 
   try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from: process.env.EMAIL_FROM,
-        to: [message.to],
-        subject: message.subject,
-        text,
-        html,
-      }),
-    });
+    const brevoKey = process.env.BREVO_API_KEY;
+    const response = brevoKey
+      ? await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: {
+            "api-key": brevoKey,
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            sender: parseFrom(process.env.EMAIL_FROM as string),
+            to: [{ email: message.to }],
+            subject: message.subject,
+            textContent: text,
+            htmlContent: html,
+          }),
+        })
+      : await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: process.env.EMAIL_FROM,
+            to: [message.to],
+            subject: message.subject,
+            text,
+            html,
+          }),
+        });
     if (!response.ok) {
+      const provider = brevoKey ? "Brevo" : "Resend";
       const body = await response.text().catch(() => "");
-      console.error(`[email] Resend rejected send (${response.status}): ${body.slice(0, 300)}`);
-      return { sent: false, error: `Resend responded ${response.status}` };
+      console.error(`[email] ${provider} rejected send (${response.status}): ${body.slice(0, 300)}`);
+      return { sent: false, error: `${provider} responded ${response.status}` };
     }
     return { sent: true };
   } catch (error) {

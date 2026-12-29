@@ -30,21 +30,23 @@ export default function OpenGraphImage() {
             fontWeight: 700,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 72,
-              height: 72,
-              borderRadius: 16,
-              backgroundColor: "#ffffff",
-              color: "#14532d",
-              fontSize: 44,
-            }}
-          >
-            S
-          </div>
+          <svg width="72" height="72" viewBox="0 0 64 64">
+            <rect width="64" height="64" rx="14" fill="#ffffff" />
+            <path
+              d="M10 42 Q32 18 54 42"
+              fill="none"
+              stroke="#14532d"
+              strokeWidth="5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M18 36v10M32 30v16M46 36v10"
+              stroke="#14532d"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+            <path d="M10 50h44" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" />
+          </svg>
           SIWES Placements
         </div>
         <div

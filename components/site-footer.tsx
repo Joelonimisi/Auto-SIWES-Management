@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/logo";
 
 export function SiteFooter() {
   return (
@@ -6,12 +7,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-5">
         <div className="md:col-span-2">
           <div className="flex items-center gap-2.5">
-            <span
-              aria-hidden="true"
-              className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-800 text-sm font-bold text-white"
-            >
-              S
-            </span>
+            <LogoMark />
             <span className="text-base font-semibold tracking-tight text-neutral-900">
               SIWES Placements
             </span>

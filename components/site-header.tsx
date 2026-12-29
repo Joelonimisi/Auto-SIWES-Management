@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { dashboardPathForRole, useAuth } from "@/lib/auth";
+import { LogoMark } from "@/components/logo";
 import { getUnreadNotificationCount } from "@/lib/student";
 import { useEffect, useState } from "react";
 
@@ -46,12 +47,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5" aria-label="SIWES Placements home">
-          <span
-            aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-md bg-emerald-800 text-sm font-bold text-white"
-          >
-            S
-          </span>
+          <LogoMark />
           <span className="text-base font-semibold tracking-tight text-neutral-900">
             SIWES Placements
           </span>
