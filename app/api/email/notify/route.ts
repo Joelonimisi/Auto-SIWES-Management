@@ -185,7 +185,7 @@ export async function POST(request: Request) {
         const result = await sendEmail({
           to,
           subject: `New SIWES application: ${placement.title}`,
-          text: `Hello ${placement.company.name},\n\n${studentName} just applied for "${placement.title}" on SIWES Placements.\n\nReview the application, open their documents, and update their status from your company dashboard.`,
+          text: `Hello ${placement.company.name},\n\n${studentName} just applied for "${placement.title}" on SIWES Manager.\n\nReview the application, open their documents, and update their status from your company dashboard.`,
           cta: { label: "Review applicants", url: `${base}/company/applicants` },
         });
         return Response.json(result);
@@ -245,7 +245,7 @@ export async function POST(request: Request) {
       if (!to) return Response.json({ skipped: true, reason: "no recipient" });
       const result = await sendEmail({
         to,
-        subject: `${company.name} is verified on SIWES Placements`,
+        subject: `${company.name} is verified on SIWES Manager`,
         text: `Hello ${company.name},\n\nYour organisation has been verified. You can now post SIWES placements; each listing is reviewed by an admin before it goes public.\n\nReminder: students never pay for placement on this platform. Listings that demand fees are removed and the organisation suspended.`,
         cta: { label: "Open company dashboard", url: `${base}/company/dashboard` },
       });
@@ -276,7 +276,7 @@ export async function POST(request: Request) {
     const result = await sendEmail({
       to,
       subject: `Your placement is live: ${placement.title}`,
-      text: `Hello ${company.name},\n\n"${placement.title}" has been approved and is now public on SIWES Placements. Students can apply until the deadline you set.\n\nNew applications will appear under Applicants in your dashboard.`,
+      text: `Hello ${company.name},\n\n"${placement.title}" has been approved and is now public on SIWES Manager. Students can apply until the deadline you set.\n\nNew applications will appear under Applicants in your dashboard.`,
       cta: { label: "View listing", url: `${base}/placements/${placement.slug}` },
     });
     return Response.json(result);

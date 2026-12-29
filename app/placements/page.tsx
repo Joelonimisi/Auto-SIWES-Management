@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Browse verified SIWES placements by state, course, stipend, and deadline. Students never pay for placement.",
   openGraph: {
-    title: "SIWES placements · SIWES Placements",
+    title: "SIWES placements · SIWES Manager",
     description:
       "Browse verified SIWES placements by state, course, stipend, and deadline. Students never pay for placement.",
     type: "website",

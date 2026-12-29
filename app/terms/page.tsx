@@ -4,11 +4,11 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Terms of use",
   description:
-    "The rules for using SIWES Placements: students never pay for placement, organisations must be real and verified, and listings must be honest.",
+    "The rules for using SIWES Manager: students never pay for placement, organisations must be real and verified, and listings must be honest.",
   openGraph: {
-    title: "Terms of use · SIWES Placements",
+    title: "Terms of use · SIWES Manager",
     description:
-      "The rules for using SIWES Placements: students never pay for placement, organisations must be real and verified, and listings must be honest.",
+      "The rules for using SIWES Manager: students never pay for placement, organisations must be real and verified, and listings must be honest.",
     type: "website",
   },
 };
@@ -44,7 +44,7 @@ export default function TermsPage() {
             What this platform is
           </h2>
           <p className="mt-2">
-            SIWES Placements helps Nigerian students find verified SIWES
+            SIWES Manager helps Nigerian students find verified SIWES
             placements, apply with their documents, and track applications.
             Organisations post placements and review applicants. We verify
             organisations and review listings before they go public, but we

@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const alt =
-  "SIWES Placements — verified SIWES placements for Nigerian students. Students never pay for placement.";
+  "SIWES Manager — verified SIWES placements for Nigerian students. Students never pay for placement.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -47,7 +47,7 @@ export default function OpenGraphImage() {
             />
             <path d="M10 50h44" stroke="#16a34a" strokeWidth="4" strokeLinecap="round" />
           </svg>
-          SIWES Placements
+          SIWES Manager
         </div>
         <div
           style={{

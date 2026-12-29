@@ -22,22 +22,22 @@ const SITE_URL =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "SIWES Placements — verified placements for Nigerian students",
-    template: "%s · SIWES Placements",
+    default: "SIWES Manager — verified placements for Nigerian students",
+    template: "%s · SIWES Manager",
   },
   description:
     "Find verified SIWES placements, apply with your documents, and track your application to acceptance. Students never pay for placement.",
   openGraph: {
     type: "website",
-    siteName: "SIWES Placements",
+    siteName: "SIWES Manager",
     locale: "en_NG",
-    title: "SIWES Placements — verified placements for Nigerian students",
+    title: "SIWES Manager — verified placements for Nigerian students",
     description:
       "Find verified SIWES placements, apply with your documents, and track your application to acceptance. Students never pay for placement.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "SIWES Placements — verified placements for Nigerian students",
+    title: "SIWES Manager — verified placements for Nigerian students",
     description:
       "Find verified SIWES placements, apply with your documents, and track your application to acceptance. Students never pay for placement.",
   },

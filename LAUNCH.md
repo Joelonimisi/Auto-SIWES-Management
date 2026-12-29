@@ -1,4 +1,4 @@
-# Launch checklist — Auto-SIWES-Management (SIWES Placements)
+# Launch checklist — Auto-SIWES-Management (SIWES Manager)
 
 Owner tags: **[Joel]** = only Joel can do it (accounts, outreach, decisions).
 **[Maverick]** = Maverick can do it on request. **[Either]** = whoever gets
@@ -28,7 +28,7 @@ Launch is now mostly about real listings and trust, not code.
 Confirmation emails pointed at localhost during the first signup test;
 URLs were fixed, then moved to the custom domain on 2026-12-28. Custom
 SMTP is also on: auth emails send from
-`SIWES Placements <noreply@siwesmanager.cv>` via Resend (§5).
+`SIWES Manager <noreply@siwesmanager.cv>` via Resend (§5).
 
 - [x] Supabase → Authentication → URL Configuration:
       - Site URL = `https://siwesmanager.cv`
@@ -76,7 +76,7 @@ prepared 2026-12-29 and kept local (not in this public repo).
 ### Template message for companies
 
 > Hello, I'm Joel, a Computer Science student at Federal University
-> Lokoja. I'm building SIWES Placements, a free platform where FUL/Kogi
+> Lokoja. I'm building SIWES Manager, a free platform where FUL/Kogi
 > students find verified SIWES placements and apply with their documents —
 > no agents, and students never pay for placement.
 >
@@ -135,11 +135,11 @@ chat** — they live only in Vercel env vars (Joel pasted them himself).
       (DKIM/SPF/DMARC DNS records at ola.cv, 2026-12-28).
 - [x] Resend API key `auto-siwes-production` created (sending access).
 - [x] Supabase custom SMTP enabled: sender
-      `SIWES Placements <noreply@siwesmanager.cv>`, host
+      `SIWES Manager <noreply@siwesmanager.cv>`, host
       `smtp.resend.com`, username `resend` — auth emails (confirmation,
       password reset) now send from the domain, not Supabase's default.
 - [x] Vercel env vars set (Production + Preview): `RESEND_API_KEY`,
-      `EMAIL_FROM` = `SIWES Placements <noreply@siwesmanager.cv>`,
+      `EMAIL_FROM` = `SIWES Manager <noreply@siwesmanager.cv>`,
       `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` =
       `https://siwesmanager.cv`.
 - [x] Redeployed; siwesmanager.cv verified live over HTTPS.

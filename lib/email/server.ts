@@ -10,7 +10,7 @@
  *                     Resend domain verification failed 2026-12-29 despite
  *                     correct DNS, support ticket filed)
  *   RESEND_API_KEY  — fallback, used only when BREVO_API_KEY is unset
- *   EMAIL_FROM      — production: "SIWES Placements <noreply@siwesmanager.cv>"
+ *   EMAIL_FROM      — production: "SIWES Manager <noreply@siwesmanager.cv>"
  * The notify route additionally needs SUPABASE_SERVICE_ROLE_KEY (server
  * only) to look up recipient email addresses from Supabase Auth.
  */
@@ -69,7 +69,7 @@ export async function sendEmail(
     ? `<p style="margin:24px 0"><a href="${escapeHtml(message.cta.url)}" style="background:#166534;color:#ffffff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(message.cta.label)}</a></p>`
     : "";
   const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#171717;max-width:560px;margin:0 auto;padding:24px">
-<p style="font-weight:700;font-size:17px;margin:0 0 20px">SIWES Placements</p>
+<p style="font-weight:700;font-size:17px;margin:0 0 20px">SIWES Manager</p>
 ${paragraphs}${cta}
 <p style="margin:32px 0 0;font-size:13px;color:#525252">Students never pay for placement through this platform. If anyone asks you for money for a placement, report it on the site and do not pay.</p>
 <p style="margin:8px 0 0;font-size:13px;color:#525252">Questions? Email <a href="mailto:support@siwesmanager.cv" style="color:#166534">support@siwesmanager.cv</a>.</p>

@@ -1,5 +1,5 @@
 /**
- * SIWES Placements logo mark: a bridge — school to workplace.
+ * SIWES Manager logo mark: a bridge — school to workplace.
  * Chosen by Joel 2026-12-29 over path-S, verified-pin, and open-door
  * concepts. Keep in sync with app/icon.svg (favicon).
  */

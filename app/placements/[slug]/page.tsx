@@ -19,7 +19,7 @@ export async function generateMetadata({
     title: `${placement.title} at ${placement.company.name}`,
     description: placement.description,
     openGraph: {
-      title: `${placement.title} at ${placement.company.name} · SIWES Placements`,
+      title: `${placement.title} at ${placement.company.name} · SIWES Manager`,
       description: placement.description,
       type: "website",
     },

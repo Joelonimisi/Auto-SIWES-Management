@@ -4,11 +4,11 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Privacy policy",
   description:
-    "How SIWES Placements handles your account, profile, and documents. Documents are private by default and only shared with organisations you apply to.",
+    "How SIWES Manager handles your account, profile, and documents. Documents are private by default and only shared with organisations you apply to.",
   openGraph: {
-    title: "Privacy policy · SIWES Placements",
+    title: "Privacy policy · SIWES Manager",
     description:
-      "How SIWES Placements handles your account, profile, and documents.",
+      "How SIWES Manager handles your account, profile, and documents.",
     type: "website",
   },
 };
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       <p className="mt-2 text-sm text-neutral-500">
         Last updated 29 December 2026. This page explains, in plain language,
         what we collect and why. It is written for Nigerian students and
-        organisations using SIWES Placements.
+        organisations using SIWES Manager.
       </p>
 
       <div className="mt-8 space-y-8 text-base leading-7 text-neutral-700">

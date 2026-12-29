@@ -1,4 +1,4 @@
-# Auto-SIWES-Management (SIWES Placements)
+# Auto-SIWES-Management (SIWES Manager)
 
 A placement platform for Nigerian students: find **verified** SIWES
 placements, apply with your documents (CV + school placement letter), and
@@ -176,7 +176,7 @@ Week 4 (pushed, auto-deployed, migration 0005 run by Joel 2026-12-28):
   Triggers: new application → company, status change → student, company
   verified → company, placement approved → company. Live setup done
   2026-12-28: siwesmanager.cv verified in Resend, Supabase custom SMTP
-  sender `SIWES Placements <noreply@siwesmanager.cv>`, Vercel env vars
+  sender `SIWES Manager <noreply@siwesmanager.cv>`, Vercel env vars
   set (Production + Preview) — see `LAUNCH.md` §5. Never put the keys in
   chat or git — Vercel env vars only.
 - [x] Launch pages/polish: `/privacy` and `/terms` (plain language,
@@ -272,7 +272,7 @@ To recreate from scratch:
    | `SUPABASE_SERVICE_ROLE_KEY` | Server only. Bypasses RLS — never expose to the browser or commit it. Needed by the email notify route for recipient lookup. |
    | `NEXT_PUBLIC_SITE_URL` | Public URL for metadata/sitemap/email links. Defaults to https://siwesmanager.cv; set in Vercel (Production + Preview). |
    | `RESEND_API_KEY` | Server only. Email notifications stay off unless set (with `EMAIL_FROM`). See `LAUNCH.md` §5. |
-   | `EMAIL_FROM` | Sender identity for notification email. Production: `SIWES Placements <noreply@siwesmanager.cv>`. |
+   | `EMAIL_FROM` | Sender identity for notification email. Production: `SIWES Manager <noreply@siwesmanager.cv>`. |
 
 5. Restart `npm run dev`. Public pages read live data; signup/login work
    against Supabase Auth.

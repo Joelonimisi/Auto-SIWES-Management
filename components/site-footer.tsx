@@ -9,7 +9,7 @@ export function SiteFooter() {
           <div className="flex items-center gap-2.5">
             <LogoMark />
             <span className="text-base font-semibold tracking-tight text-neutral-900">
-              SIWES Placements
+              SIWES Manager
             </span>
           </div>
           <p className="mt-4 max-w-sm text-sm leading-6 text-neutral-600">
