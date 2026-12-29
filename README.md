@@ -203,8 +203,9 @@ Week 4 (pushed, auto-deployed, migration 0005 run by Joel 2026-12-28):
   notification-email footer.
 - [x] **Ran `supabase/migrations/0005_week4.sql`** (Joel, 2026-12-28, no
   error). Embedded-Postgres policy tests cover report isolation, admin
-  actions, and auto-close. Confirming the pg_cron schedule under
-  Database → Cron is still open (`LAUNCH.md` §1).
+  actions, and auto-close. pg_cron schedule confirmed 2026-12-29:
+  `close-expired-placements` active daily 01:15 WAT, first run
+  succeeded (`LAUNCH.md` §1).
 
 Roadmap (from `MVP_PLAN.md`):
 

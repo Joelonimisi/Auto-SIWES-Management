@@ -11,15 +11,15 @@ Launch is now mostly about real listings and trust, not code.
 
 ---
 
-## 1. Database: migration 0005 — done 2026-12-28, pg_cron check open
+## 1. Database: migration 0005 — done 2026-12-28, pg_cron confirmed 2026-12-29
 
 - [x] Supabase → SQL Editor → ran `supabase/migrations/0005_week4.sql`
       (Joel, 2026-12-28, no error reported; reports hardening + deadline
       auto-close + pg_cron schedule). Safe to re-run.
-- [ ] Confirm the pg_cron schedule exists (Database → Cron, or
-      `select jobname, schedule from cron.job;` — expect
-      `close-expired-placements`, `15 0 * * *`). If missing: Database →
-      Extensions → enable **pg_cron**, then re-run 0005.
+- [x] pg_cron schedule confirmed 2026-12-29 (read-only dashboard + SQL
+      check): extension enabled, job `close-expired-placements`,
+      `15 0 * * *` (01:15 WAT daily), active; first run 2026-12-29
+      01:15 WAT succeeded.
 - [ ] Confirm the sample-data warning shows in `/admin` (it should, until
       step 4).
 
@@ -67,6 +67,11 @@ Aim for a mix across courses FUL students actually study:
 Maverick can build the target list (names, locations, contact channels)
 from public sources; Joel makes the actual approach (in person works best
 in Lokoja — walk in with the site open on your phone).
+
+Target list built 2026-12-28: `OUTREACH_TARGETS.md` (35 prioritised
+FUL/Kogi organisations, first-10 approach sequence). Outreach drafts
+prepared 2026-12-29 and kept local (not in this public repo).
+**Nobody contacted yet** — Joel sends/visits himself.
 
 ### Template message for companies
 
