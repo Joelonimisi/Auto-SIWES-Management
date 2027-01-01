@@ -20,8 +20,8 @@ export default function TermsPage() {
         Terms of use
       </h1>
       <p className="mt-2 text-sm text-neutral-500">
-        Last updated 29 December 2026. By creating an account or using SIWES
-        Placements, you agree to these terms.
+        Last updated 1 January 2027. By creating an account or using SIWES
+        Manager, you agree to these terms.
       </p>
 
       <div className="mt-8 space-y-8 text-base leading-7 text-neutral-700">
@@ -32,10 +32,16 @@ export default function TermsPage() {
           <p className="mt-2 text-emerald-900">
             No organisation, agent, or individual may charge a student money
             for a SIWES placement obtained through this platform — not as an
-            application fee, processing fee, training fee, or anything else.
-            Listings that demand fees are removed and the organisation is
-            suspended. If anyone asks you for money, do not pay; report it
-            from the placement page.
+            application fee, processing fee, or anything else. The one
+            exception is a clearly labelled <strong>paid training</strong>{" "}
+            listing: a verified training organisation may charge for its
+            training programme only when the total fee is stated upfront on
+            the listing, and nothing beyond that stated total may ever be
+            charged. SIWES Manager does not collect that payment. Any other
+            fee demand — including extra charges on top of a stated training
+            fee — means the listing is removed and the organisation is
+            suspended. If anyone asks you for money outside these rules, do
+            not pay; report it from the listing page.
           </p>
         </section>
 
@@ -62,7 +68,7 @@ export default function TermsPage() {
             <li>Use your real name and accurate school/course information.</li>
             <li>Only upload documents that are yours and genuine (your CV, your school’s placement letter, and so on).</li>
             <li>One application per placement. Withdrawing is final for that placement.</li>
-            <li>Do not pay anyone for a placement, and report anyone who asks.</li>
+            <li>Do not pay anyone for a placement. For paid training, never pay more than the total fee stated on the listing — and report anyone who asks for more.</li>
           </ul>
         </section>
 
@@ -72,8 +78,8 @@ export default function TermsPage() {
           </h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
             <li>Register only a real organisation you are authorised to represent, with accurate details (official email, address, CAC number where applicable).</li>
-            <li>Post only genuine SIWES placements with honest stipend, location, duration, slots, and deadline information. Close listings when slots are filled.</li>
-            <li>Never ask students for fees or payments of any kind, on or off the platform.</li>
+            <li>Post only genuine listings with honest stipend, location, duration, slots, and deadline information. Close listings when slots are filled.</li>
+            <li>Never ask students for fees for a placement, on or off the platform. Paid training may be listed only by verified organisations, only with the total fee stated upfront, and no application, registration, processing, or other charge beyond that total.</li>
             <li>Use applicant documents only to assess that application. Do not share, sell, or reuse them for other purposes.</li>
             <li>Keep application statuses up to date so students are not left waiting without information.</li>
           </ul>
@@ -87,7 +93,7 @@ export default function TermsPage() {
             Organisations are verified by an admin before their listings can
             go public, and every listing is reviewed before approval. We may
             reject, close, or remove listings, and suspend organisations that
-            break these terms — especially the no-fees rule — or that receive
+            break these terms — especially the fee rules — or that receive
             credible reports. Admin decisions are recorded in an audit log.
           </p>
         </section>
@@ -126,7 +132,7 @@ export default function TermsPage() {
             final acceptance is always the organisation’s decision. We are not
             liable for losses arising from arrangements made outside the
             platform, including any payment a student makes to a third party
-            despite the no-fees rule.
+            outside the fee rules above.
           </p>
         </section>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SampleBadge, VerifiedBadge } from "./badges";
+import { PaidTrainingBadge, SampleBadge, VerifiedBadge } from "./badges";
 import { SavePlacementButton } from "./save-placement-button";
 import { formatDate, formatStipend, workModeLabel } from "@/lib/format";
 import type { Placement } from "@/lib/types";
@@ -8,6 +8,10 @@ export function PlacementCard({ placement }: { placement: Placement }) {
   return (
     <article className="flex flex-col rounded-xl border border-neutral-200 bg-white p-5 transition-shadow hover:shadow-sm">
       <div className="flex flex-wrap items-center gap-2">
+        <PaidTrainingBadge
+          listingType={placement.listingType}
+          trainingFeeAmount={placement.trainingFeeAmount}
+        />
         <VerifiedBadge status={placement.company.verificationStatus} />
         {placement.isSample && <SampleBadge />}
       </div>
@@ -66,7 +70,7 @@ export function PlacementCard({ placement }: { placement: Placement }) {
           href={`/placements/${placement.slug}`}
           className="text-sm font-semibold text-emerald-800 hover:text-emerald-900"
         >
-          View placement →
+          {placement.listingType === "training" ? "View training →" : "View placement →"}
         </Link>
       </div>
     </article>

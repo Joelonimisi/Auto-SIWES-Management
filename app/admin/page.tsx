@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  PaidTrainingBadge,
   PlacementStatusBadge,
   VerificationStatusBadge,
 } from "@/components/badges";
@@ -348,7 +349,11 @@ function AdminOverviewPage() {
                             {placement.city}, {placement.state}
                           </p>
                         </div>
-                        <div className="flex gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          <PaidTrainingBadge
+                            listingType={placement.listing_type}
+                            trainingFeeAmount={placement.training_fee_amount}
+                          />
                           {placement.company && (
                             <VerificationStatusBadge
                               status={placement.company.verification_status}
@@ -361,6 +366,14 @@ function AdminOverviewPage() {
                         {placement.description}
                       </p>
                       <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                        <Detail
+                          label="Listing type"
+                          value={
+                            placement.listing_type === "training"
+                              ? `Paid training${placement.training_fee_amount != null ? ` · ₦${placement.training_fee_amount.toLocaleString("en-NG")} total` : ""}`
+                              : "Free placement"
+                          }
+                        />
                         <Detail label="Department" value={placement.department} />
                         <Detail
                           label="Courses"
@@ -521,6 +534,14 @@ function AdminOverviewPage() {
                     <tr key={placement.id} className="border-b border-neutral-100 last:border-0">
                       <td className="px-5 py-4 font-medium text-neutral-900">
                         {placement.title}
+                        {placement.listing_type === "training" && (
+                          <span className="mt-1 block">
+                            <PaidTrainingBadge
+                              listingType={placement.listing_type}
+                              trainingFeeAmount={placement.training_fee_amount}
+                            />
+                          </span>
+                        )}
                       </td>
                       <td className="px-5 py-4 text-neutral-700">
                         {placement.company?.name ?? "—"}
@@ -721,7 +742,11 @@ function ReportCard({
             )}
           </h3>
           <p className="mt-0.5 text-sm text-neutral-600">
-            {report.target_type === "placement" ? "Placement" : "Organisation"}{" "}
+            {report.target_type === "placement"
+              ? report.listingType === "training"
+                ? `Paid training${report.trainingFeeAmount != null ? ` (₦${report.trainingFeeAmount.toLocaleString("en-NG")} total)` : ""}`
+                : "Placement"
+              : "Organisation"}{" "}
             report by {report.reporterName} ·{" "}
             {formatDate(report.created_at.slice(0, 10))}
           </p>
@@ -739,8 +764,9 @@ function ReportCard({
 
       {isFeeReport && (
         <p className="mt-2 text-sm font-medium text-red-800">
-          {REPORT_REASON_LABELS[report.reason]} — this breaks the
-          students-never-pay rule.
+          {REPORT_REASON_LABELS[report.reason]} — students never pay for a
+          placement, and paid training may not charge beyond its stated
+          total.
         </p>
       )}
       {report.details && (

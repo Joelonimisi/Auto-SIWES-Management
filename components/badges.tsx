@@ -1,6 +1,8 @@
+import { formatNaira } from "@/lib/format";
 import {
   APPLICATION_STATUS_LABELS,
   type ApplicationStatus,
+  type ListingType,
   type PlacementStatus,
   type VerificationStatus,
 } from "@/lib/types";
@@ -19,6 +21,26 @@ export function VerifiedBadge({ status }: { status: VerificationStatus }) {
   return (
     <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-200">
       Verification pending
+    </span>
+  );
+}
+
+/**
+ * Prominent amber label for paid training listings. Must appear wherever
+ * a training listing is shown, so it can never be mistaken for a free
+ * placement. Renders nothing for placements.
+ */
+export function PaidTrainingBadge({
+  listingType,
+  trainingFeeAmount,
+}: {
+  listingType: ListingType;
+  trainingFeeAmount: number | null;
+}) {
+  if (listingType !== "training") return null;
+  return (
+    <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-900 ring-1 ring-inset ring-amber-400">
+      Paid training{trainingFeeAmount != null ? ` · ${formatNaira(trainingFeeAmount)} total` : ""}
     </span>
   );
 }

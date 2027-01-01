@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import {
+  PaidTrainingBadge,
   PlacementStatusBadge,
   VerificationStatusBadge,
 } from "@/components/badges";
@@ -236,6 +237,14 @@ function CompanyDashboard() {
                 <tr key={placement.id} className="border-b border-neutral-100 last:border-0">
                   <td className="px-5 py-4">
                     <span className="font-medium text-neutral-900">{placement.title}</span>
+                    {placement.listing_type === "training" && (
+                      <span className="mt-1 block">
+                        <PaidTrainingBadge
+                          listingType={placement.listing_type}
+                          trainingFeeAmount={placement.training_fee_amount}
+                        />
+                      </span>
+                    )}
                     <span className="block text-xs text-neutral-500">
                       {placement.city}, {placement.state}
                     </span>

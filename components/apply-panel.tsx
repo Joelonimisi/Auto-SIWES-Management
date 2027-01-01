@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ApplicationStatusBadge } from "@/components/badges";
+import { formatNaira } from "@/lib/format";
 import {
   Field,
   FormError,
@@ -207,7 +208,23 @@ export function ApplyPanel({ placement }: { placement: Placement }) {
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="mt-6">
-      <h3 className="text-base font-semibold text-neutral-900">Apply for this placement</h3>
+      <h3 className="text-base font-semibold text-neutral-900">
+        {placement.listingType === "training"
+          ? "Apply for this training"
+          : "Apply for this placement"}
+      </h3>
+
+      {placement.listingType === "training" && (
+        <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
+          <strong className="font-semibold">Paid training.</strong> If
+          accepted, you pay the organisation{" "}
+          {placement.trainingFeeAmount != null
+            ? formatNaira(placement.trainingFeeAmount)
+            : "the stated fee"}{" "}
+          in total — directly to them, not through SIWES Manager. Never pay
+          more than the stated fee.
+        </p>
+      )}
 
       <div className="mt-4 space-y-3">
         <FormError message={error} />

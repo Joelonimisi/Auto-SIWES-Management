@@ -3,6 +3,7 @@ import { notifyEmailEvent } from "./email-notify-client";
 import type {
   ApplicationStatus,
   DocumentType,
+  ListingType,
   Placement,
 } from "./types";
 
@@ -78,6 +79,8 @@ export interface ApplicationRecord {
     state: string;
     deadline: string;
     status: string;
+    listing_type: ListingType;
+    training_fee_amount: number | null;
     company: { id: string; name: string } | null;
   } | null;
   events: ApplicationEventRecord[];
@@ -360,7 +363,7 @@ export async function listSavedPlacements(
     .select(
       `id, slug, title, department, description, responsibilities, requirements,
        state, city, work_mode, slots, duration_months, start_window,
-       stipend_type, stipend_amount, deadline, status, last_confirmed_at, created_at,
+       stipend_type, stipend_amount, listing_type, training_fee_amount, deadline, status, last_confirmed_at, created_at,
        company:companies (id, name, slug, industry, state, city, address, website, verification_status, verified_at),
        placement_courses (course)`,
     )
@@ -405,6 +408,8 @@ export async function listSavedPlacements(
         startWindow: String(row.start_window ?? ""),
         stipendType: row.stipend_type as Placement["stipendType"],
         stipendAmount: (row.stipend_amount as number | null) ?? null,
+        listingType: row.listing_type as Placement["listingType"],
+        trainingFeeAmount: (row.training_fee_amount as number | null) ?? null,
         deadline: String(row.deadline),
         status: row.status as Placement["status"],
         courses: (row.placement_courses ?? []).map((c) => c.course).sort(),
@@ -496,7 +501,7 @@ export async function listMyApplications(
     .from("applications")
     .select(
       `id, placement_id, student_id, status, cover_note, submitted_at, updated_at,
-       placement:placements (id, slug, title, city, state, deadline, status,
+       placement:placements (id, slug, title, city, state, deadline, status, listing_type, training_fee_amount,
          company:companies (id, name))`,
     )
     .eq("student_id", profileId)

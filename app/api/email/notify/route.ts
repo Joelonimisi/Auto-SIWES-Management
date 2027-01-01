@@ -246,7 +246,7 @@ export async function POST(request: Request) {
       const result = await sendEmail({
         to,
         subject: `${company.name} is verified on SIWES Manager`,
-        text: `Hello ${company.name},\n\nYour organisation has been verified. You can now post SIWES placements; each listing is reviewed by an admin before it goes public.\n\nReminder: students never pay for placement on this platform. Listings that demand fees are removed and the organisation suspended.`,
+        text: `Hello ${company.name},\n\nYour organisation has been verified. You can now post SIWES placements; each listing is reviewed by an admin before it goes public.\n\nReminder: students never pay for placement on this platform. Paid training must be listed as such with its total fee upfront and no extra charges; any other fee demand means removal and suspension.`,
         cta: { label: "Open company dashboard", url: `${base}/company/dashboard` },
       });
       return Response.json(result);

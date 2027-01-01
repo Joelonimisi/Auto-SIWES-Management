@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { ApplicationStatusBadge } from "@/components/badges";
+import { ApplicationStatusBadge, PaidTrainingBadge } from "@/components/badges";
 import { ApplicationTimeline, TrackerProgress } from "@/components/application-tracker";
 import { DashboardShell } from "@/components/dashboard-shell";
 import {
@@ -150,7 +150,15 @@ function Applications() {
                       {application.documentIds.length === 1 ? "" : "s"} attached
                     </p>
                   </div>
-                  <ApplicationStatusBadge status={application.status} />
+                  <span className="flex flex-wrap items-center gap-2">
+                    {application.placement && (
+                      <PaidTrainingBadge
+                        listingType={application.placement.listing_type}
+                        trainingFeeAmount={application.placement.training_fee_amount}
+                      />
+                    )}
+                    <ApplicationStatusBadge status={application.status} />
+                  </span>
                 </div>
 
                 <TrackerProgress status={application.status} />

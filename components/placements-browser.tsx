@@ -5,6 +5,7 @@ import { PlacementCard } from "./placement-card";
 import type { Placement } from "@/lib/types";
 
 type StipendFilter = "any" | "paid" | "unpaid";
+type ListingFilter = "all" | "placement" | "training";
 type SortOrder = "deadline" | "stipend-desc" | "slots-desc";
 
 const inputClasses =
@@ -31,6 +32,7 @@ export function PlacementsBrowser({
   const [state, setState] = useState("any");
   const [course, setCourse] = useState("any");
   const [stipend, setStipend] = useState<StipendFilter>("any");
+  const [listing, setListing] = useState<ListingFilter>("all");
   const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sort, setSort] = useState<SortOrder>("deadline");
 
@@ -41,6 +43,7 @@ export function PlacementsBrowser({
       if (course !== "any" && !placement.courses.includes(course)) return false;
       if (stipend === "paid" && placement.stipendType !== "paid") return false;
       if (stipend === "unpaid" && placement.stipendType !== "unpaid") return false;
+      if (listing !== "all" && placement.listingType !== listing) return false;
       if (verifiedOnly && placement.company.verificationStatus !== "verified") return false;
       if (q) {
         const haystack = [
@@ -70,13 +73,14 @@ export function PlacementsBrowser({
           return a.deadline.localeCompare(b.deadline);
       }
     });
-  }, [placements, query, state, course, stipend, verifiedOnly, sort]);
+  }, [placements, query, state, course, stipend, listing, verifiedOnly, sort]);
 
   const hasActiveFilters =
     query.trim() !== "" ||
     state !== "any" ||
     course !== "any" ||
     stipend !== "any" ||
+    listing !== "all" ||
     verifiedOnly;
 
   function clearFilters() {
@@ -84,6 +88,7 @@ export function PlacementsBrowser({
     setState("any");
     setCourse("any");
     setStipend("any");
+    setListing("all");
     setVerifiedOnly(false);
   }
 
@@ -141,6 +146,21 @@ export function PlacementsBrowser({
             </select>
           </div>
           <div>
+            <label htmlFor="placement-listing-type" className={labelClasses}>
+              Listing type
+            </label>
+            <select
+              id="placement-listing-type"
+              value={listing}
+              onChange={(event) => setListing(event.target.value as ListingFilter)}
+              className={`${inputClasses} mt-1.5`}
+            >
+              <option value="all">All listings</option>
+              <option value="placement">Free placements only</option>
+              <option value="training">Paid training only</option>
+            </select>
+          </div>
+          <div>
             <label htmlFor="placement-stipend" className={labelClasses}>
               Stipend
             </label>
@@ -194,7 +214,7 @@ export function PlacementsBrowser({
       </div>
 
       <p className="mt-6 text-sm text-neutral-600" role="status">
-        {results.length} {results.length === 1 ? "placement" : "placements"} found
+        {results.length} {results.length === 1 ? "listing" : "listings"} found
         {hasSampleData && <span className="text-neutral-500"> (sample data)</span>}
       </p>
 

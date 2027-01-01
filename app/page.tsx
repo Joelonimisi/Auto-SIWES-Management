@@ -24,8 +24,8 @@ const HOW_IT_WORKS = [
 
 const TRUST_RULES = [
   {
-    title: "Students never pay",
-    body: "No placement on this platform may charge a student for a slot, a form, or an introduction. A listing that demands money gets reported and removed.",
+    title: "Students never pay for placement",
+    body: "No placement may charge a student for a slot, a form, or an introduction. Paid training is labelled as such with its total fee upfront — anything else demanding money gets reported and removed.",
   },
   {
     title: "Verified organisations only",
@@ -89,7 +89,7 @@ export default function HomePage() {
               <CheckIcon /> Verified organisations
             </li>
             <li className="flex items-center gap-2">
-              <CheckIcon /> No student fees, ever
+              <CheckIcon /> No fees for placements, ever
             </li>
             <li className="flex items-center gap-2">
               <CheckIcon /> Deadlines enforced — no stale listings

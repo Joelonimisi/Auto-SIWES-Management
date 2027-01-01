@@ -4,6 +4,7 @@ import { seedPlacements } from "./seed-data";
 import { createServerSupabaseClient } from "./supabase/server";
 import type {
   Placement,
+  ListingType,
   PlacementStatus,
   StipendType,
   VerificationStatus,
@@ -38,7 +39,8 @@ export interface PlacementsResult {
 const PLACEMENT_SELECT = `
   id, slug, title, department, description, responsibilities, requirements,
   state, city, work_mode, slots, duration_months, start_window,
-  stipend_type, stipend_amount, deadline, status, last_confirmed_at,
+  stipend_type, stipend_amount, listing_type, training_fee_amount,
+  deadline, status, last_confirmed_at,
   created_at,
   company:companies (
     id, name, slug, industry, state, city, address, website,
@@ -76,6 +78,8 @@ interface PlacementRow {
   start_window: string | null;
   stipend_type: StipendType;
   stipend_amount: number | null;
+  listing_type: ListingType;
+  training_fee_amount: number | null;
   deadline: string;
   status: PlacementStatus;
   last_confirmed_at: string | null;
@@ -115,6 +119,8 @@ function mapRow(row: PlacementRow): Placement | null {
     startWindow: row.start_window ?? "",
     stipendType: row.stipend_type,
     stipendAmount: row.stipend_amount,
+    listingType: row.listing_type,
+    trainingFeeAmount: row.training_fee_amount,
     deadline: row.deadline,
     status: row.status,
     courses: (row.placement_courses ?? []).map((entry) => entry.course).sort(),

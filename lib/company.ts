@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { notifyEmailEvent } from "./email-notify-client";
 import type {
+  ListingType,
   PlacementStatus,
   StipendType,
   VerificationStatus,
@@ -66,6 +67,8 @@ export interface PlacementRecord {
   start_window: string | null;
   stipend_type: StipendType;
   stipend_amount: number | null;
+  listing_type: ListingType;
+  training_fee_amount: number | null;
   deadline: string;
   status: PlacementStatus;
   created_at: string;
@@ -88,6 +91,8 @@ export interface PlacementInput {
   startWindow: string;
   stipendType: StipendType;
   stipendAmount: number | null;
+  listingType: ListingType;
+  trainingFeeAmount: number | null;
   deadline: string;
   courses: string[];
 }
@@ -96,7 +101,7 @@ const COMPANY_COLUMNS =
   "id, name, slug, industry, state, city, address, website, official_email, cac_number, verification_status, verified_at, created_by, created_at";
 
 const PLACEMENT_COLUMNS =
-  "id, company_id, slug, title, department, description, responsibilities, requirements, state, city, work_mode, slots, duration_months, start_window, stipend_type, stipend_amount, deadline, status, created_at, updated_at, placement_courses ( course )";
+  "id, company_id, slug, title, department, description, responsibilities, requirements, state, city, work_mode, slots, duration_months, start_window, stipend_type, stipend_amount, listing_type, training_fee_amount, deadline, status, created_at, updated_at, placement_courses ( course )";
 
 type PlacementRow = Omit<PlacementRecord, "courses" | "company"> & {
   placement_courses: { course: string }[] | null;
@@ -312,6 +317,10 @@ function placementRow(input: PlacementInput) {
     start_window: input.startWindow.trim() || null,
     stipend_type: input.stipendType,
     stipend_amount: input.stipendType === "paid" ? input.stipendAmount : null,
+    listing_type: input.listingType,
+    // Fee only for training; placements never carry one (DB check in 0006).
+    training_fee_amount:
+      input.listingType === "training" ? input.trainingFeeAmount : null,
     deadline: input.deadline,
   };
 }

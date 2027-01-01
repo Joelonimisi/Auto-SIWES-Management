@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { writeAuditLog } from "./company";
 import type {
+  ListingType,
   ReportReason,
   ReportStatus,
   ReportTargetType,
@@ -37,6 +38,8 @@ export interface ReportRecord {
   companyName: string | null;
   companyStatus: VerificationStatus | null;
   placementStatus: string | null;
+  listingType: ListingType | null;
+  trainingFeeAmount: number | null;
 }
 
 const REPORT_COLUMNS =
@@ -51,6 +54,8 @@ type ReportRow = Omit<
   | "companyName"
   | "companyStatus"
   | "placementStatus"
+  | "listingType"
+  | "trainingFeeAmount"
 >;
 
 export async function submitReport(
@@ -134,7 +139,7 @@ export async function listOpenReports(
       ? supabase
           .from("placements")
           .select(
-            "id, title, slug, status, company_id, company:companies ( id, name, verification_status )",
+            "id, title, slug, status, listing_type, training_fee_amount, company_id, company:companies ( id, name, verification_status )",
           )
           .in("id", placementIds)
       : Promise.resolve({ data: [], error: null }),
@@ -152,6 +157,8 @@ export async function listOpenReports(
     title: string;
     slug: string;
     status: string;
+    listing_type: ListingType;
+    training_fee_amount: number | null;
     company_id: string;
     company: { id: string; name: string; verification_status: VerificationStatus } | null;
   };
@@ -191,6 +198,8 @@ export async function listOpenReports(
       companyStatus:
         placement?.company?.verification_status ?? company?.verification_status ?? null,
       placementStatus: placement?.status ?? null,
+      listingType: placement?.listing_type ?? null,
+      trainingFeeAmount: placement?.training_fee_amount ?? null,
     };
   });
 

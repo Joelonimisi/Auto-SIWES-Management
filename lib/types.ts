@@ -16,6 +16,14 @@ export type PlacementStatus =
 
 export type StipendType = "paid" | "unpaid" | "negotiable";
 
+/**
+ * Listing category (migration 0006). "placement" is a free SIWES
+ * placement — students never pay. "training" is a paid training
+ * programme from a verified organisation, allowed only with the total
+ * fee stated upfront and clearly labelled; no extra charges.
+ */
+export type ListingType = "placement" | "training";
+
 export type WorkMode = "onsite" | "hybrid" | "remote";
 
 export type ApplicationStatus =
@@ -92,6 +100,9 @@ export interface Placement {
   stipendType: StipendType;
   /** Monthly stipend in naira, when stipendType is "paid". */
   stipendAmount: number | null;
+  listingType: ListingType;
+  /** Total fee in naira for "training" listings; null for placements. */
+  trainingFeeAmount: number | null;
   /** ISO date string (yyyy-mm-dd). Applications close after this date. */
   deadline: string;
   status: PlacementStatus;
@@ -128,8 +139,8 @@ export type ReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
 export const REPORT_REASONS = [
   {
     value: "asked_for_fee",
-    label: "Asked me for a fee or payment",
-    hint: "Students never pay for placement. Tell us who asked, how much, and how (WhatsApp, call, in person).",
+    label: "Asked me for a fee / extra payment",
+    hint: "Students never pay for a placement, and paid training may not charge beyond its stated total fee. Tell us who asked, how much, and how (WhatsApp, call, in person).",
   },
   {
     value: "fake_or_scam",

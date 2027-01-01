@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import type { PlacementInput, PlacementRecord } from "@/lib/company";
-import type { PlacementStatus, StipendType, WorkMode } from "@/lib/types";
+import type { ListingType, PlacementStatus, StipendType, WorkMode } from "@/lib/types";
 import {
   Field,
   FormError,
@@ -49,6 +49,8 @@ interface FormValues {
   startWindow: string;
   stipendType: StipendType;
   stipendAmount: string;
+  listingType: ListingType;
+  trainingFeeAmount: string;
   deadline: string;
   courses: string;
 }
@@ -68,6 +70,9 @@ export function placementToFormValues(placement: PlacementRecord): FormValues {
     startWindow: placement.start_window ?? "",
     stipendType: placement.stipend_type,
     stipendAmount: placement.stipend_amount != null ? String(placement.stipend_amount) : "",
+    listingType: placement.listing_type,
+    trainingFeeAmount:
+      placement.training_fee_amount != null ? String(placement.training_fee_amount) : "",
     deadline: placement.deadline,
     courses: placement.courses.join(", "),
   };
@@ -87,18 +92,24 @@ const EMPTY: FormValues = {
   startWindow: "",
   stipendType: "unpaid",
   stipendAmount: "",
+  listingType: "placement",
+  trainingFeeAmount: "",
   deadline: "",
   courses: "",
 };
 
 /**
- * Obvious fee-demand language. Students never pay for placement on this
- * platform, so listings asking for money are blocked at the form (admin
- * review and reports are the backstop). There is no attestation column in
- * the schema, so the checkbox below is enforced in the UI only.
+ * Obvious fee-demand language. Students never pay for a placement, so
+ * placement listings asking for money are blocked at the form (admin
+ * review and reports are the backstop). Paid training listings may state
+ * their one total fee in the fee field, but may not demand application,
+ * registration, or processing fees on top of it. There is no attestation
+ * column in the schema, so the checkbox below is enforced in the UI only.
  */
 const FEE_LANGUAGE =
   /(application|registration|processing|placement|training)\s+fee|pay\s+(a\s+)?fee|fee\s+of\s*₦|charge\s+students|₦\s?[\d,]+\s+(fee|charge|payment)/i;
+const EXTRA_FEE_LANGUAGE =
+  /(application|registration|processing|placement)\s+fee|pay\s+(a\s+)?(registration|processing|application)\s+fee|extra\s+(fee|charge|payment)/i;
 
 function lines(value: string): string[] {
   return value
@@ -156,6 +167,14 @@ export function PlacementForm({
         next.stipendAmount = "Enter the monthly stipend in naira.";
       }
     }
+    let trainingFeeAmount: number | null = null;
+    if (values.listingType === "training") {
+      trainingFeeAmount = Number(values.trainingFeeAmount);
+      if (!Number.isInteger(trainingFeeAmount) || trainingFeeAmount <= 0) {
+        next.trainingFeeAmount =
+          "Enter the total training fee in naira. Students must see the full cost upfront.";
+      }
+    }
     const courses = values.courses
       .split(",")
       .map((course) => course.trim())
@@ -164,12 +183,19 @@ export function PlacementForm({
       next.courses = "Add at least one course this placement accepts.";
     }
     if (forReview && !attested) {
-      next.attested = "Confirm the no-fees attestation before submitting.";
+      next.attested =
+        values.listingType === "training"
+          ? "Confirm the stated fee is the total students pay before submitting."
+          : "Confirm the no-fees attestation before submitting.";
     }
     const feeText = `${values.title} ${values.description} ${values.requirements}`;
-    if (FEE_LANGUAGE.test(feeText)) {
+    if (values.listingType === "placement" && FEE_LANGUAGE.test(feeText)) {
       next.description =
-        "This listing appears to ask students for money. Students never pay for placement on this platform — remove any fee language.";
+        "This listing appears to ask students for money. Students never pay for placement on this platform — remove any fee language, or list it as paid training with the total fee stated upfront.";
+    }
+    if (values.listingType === "training" && EXTRA_FEE_LANGUAGE.test(feeText)) {
+      next.description =
+        "Paid training may not charge application, registration, or processing fees beyond the stated total. Remove any extra-fee language — the fee field must be the full amount students pay.";
     }
     setErrors(next);
     if (Object.keys(next).length > 0) return null;
@@ -187,6 +213,8 @@ export function PlacementForm({
       startWindow: values.startWindow,
       stipendType: values.stipendType,
       stipendAmount,
+      listingType: values.listingType,
+      trainingFeeAmount,
       deadline: values.deadline,
       courses,
     };
@@ -211,6 +239,81 @@ export function PlacementForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      <fieldset>
+        <legend className="text-sm font-medium text-neutral-800">Listing type</legend>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          <label
+            className={`cursor-pointer rounded-xl border p-4 ${
+              values.listingType === "placement"
+                ? "border-emerald-700 bg-emerald-50 ring-1 ring-emerald-700"
+                : "border-neutral-300 bg-white hover:border-neutral-400"
+            }`}
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+              <input
+                type="radio"
+                name="listing-type"
+                value="placement"
+                checked={values.listingType === "placement"}
+                onChange={() => set("listingType", "placement")}
+                className="h-4 w-4 accent-emerald-800"
+              />
+              Free placement
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-neutral-600">
+              A SIWES placement at your organisation. Students never pay —
+              no application, registration, or training fees at any stage.
+            </span>
+          </label>
+          <label
+            className={`cursor-pointer rounded-xl border p-4 ${
+              values.listingType === "training"
+                ? "border-amber-500 bg-amber-50 ring-1 ring-amber-500"
+                : "border-neutral-300 bg-white hover:border-neutral-400"
+            }`}
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-neutral-900">
+              <input
+                type="radio"
+                name="listing-type"
+                value="training"
+                checked={values.listingType === "training"}
+                onChange={() => set("listingType", "training")}
+                className="h-4 w-4 accent-amber-600"
+              />
+              Paid training programme
+            </span>
+            <span className="mt-1 block text-xs leading-5 text-neutral-600">
+              Students pay your organisation to train. The total fee is shown
+              upfront on the listing, clearly labelled, and nothing beyond it
+              may be charged.
+            </span>
+          </label>
+        </div>
+        {values.listingType === "training" && (
+          <div className="mt-4 max-w-xs">
+            <Field
+              label="Total training fee (₦)"
+              htmlFor="placement-training-fee"
+              hint="The full amount a student pays, shown on the listing. No extra charges."
+              error={errors.trainingFeeAmount}
+            >
+              <input
+                id="placement-training-fee"
+                type="number"
+                min={1}
+                step={1}
+                required
+                value={values.trainingFeeAmount}
+                onChange={(e) => set("trainingFeeAmount", e.target.value)}
+                placeholder="150000"
+                className={inputClasses}
+              />
+            </Field>
+          </div>
+        )}
+      </fieldset>
+
       <Field label="Placement title" htmlFor="placement-title" error={errors.title}>
         <input
           id="placement-title"
@@ -260,7 +363,11 @@ export function PlacementForm({
       <Field
         label="Description"
         htmlFor="placement-description"
-        hint="What the student will do and learn. Students never pay for placement — listings that demand money are removed."
+        hint={
+          values.listingType === "training"
+            ? "What the student will learn. State everything the fee covers — no charges beyond the stated total."
+            : "What the student will do and learn. Students never pay for placement — listings that demand money are removed."
+        }
         error={errors.description}
       >
         <textarea
@@ -441,8 +548,9 @@ export function PlacementForm({
             className="mt-0.5 h-4 w-4 rounded border-neutral-300 accent-emerald-800"
           />
           <span>
-            We will not charge students any fee for this placement — no
-            application, registration, training, or placement fee, at any stage.
+            {values.listingType === "training"
+              ? "The stated fee is the total students pay; we will not charge anything beyond it — no application, registration, or processing fees."
+              : "We will not charge students any fee for this placement — no application, registration, training, or placement fee, at any stage."}
           </span>
         </label>
         {errors.attested && (

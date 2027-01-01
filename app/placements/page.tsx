@@ -26,7 +26,8 @@ export default function PlacementsPage({
       <h1 className="text-3xl font-bold tracking-tight text-neutral-900">SIWES placements</h1>
       <p className="mt-2 max-w-2xl text-base leading-7 text-neutral-600">
         Verified organisations, clear deadlines, and stipends stated up front.
-        Students never pay for placement — report any listing that asks for money.
+        Students never pay for placement. Paid training listings are labelled
+        with their total fee — report any other listing that asks for money.
       </p>
 
       <div className="mt-6">
