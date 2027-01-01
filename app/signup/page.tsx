@@ -56,6 +56,17 @@ export default function SignupPage() {
       setError(signUpError.message);
       return;
     }
+    if (data.user && (data.user.identities?.length ?? 0) === 0) {
+      // Repeated signup: Supabase returns success but sends no email when
+      // the address already has a confirmed account (anti-enumeration).
+      // Say so plainly instead of "check your email", which looks like a
+      // mail failure. (Seen live 2027-01-01.)
+      setSubmitting(false);
+      setError(
+        "This email is already registered. Log in instead — or use “Forgot password?” on the login page if you don't remember your password.",
+      );
+      return;
+    }
     if (data.session && data.user) {
       // Create the profiles row now; the 0002 DB trigger also does this,
       // and login backstops the email-confirmation path.
