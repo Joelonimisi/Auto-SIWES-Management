@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AccountSecuritySection } from "@/components/account-security";
 import { DashboardShell } from "@/components/dashboard-shell";
@@ -132,7 +133,14 @@ function StudentProfileForm() {
           <p className="text-sm text-neutral-600">
             Profile completeness:{" "}
             <strong className="font-semibold text-emerald-800">{percent}%</strong>{" "}
-            (documents count too — see your vault)
+            (documents count too —{" "}
+            <Link
+              href="/dashboard/documents"
+              className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-900"
+            >
+              open your document vault
+            </Link>
+            )
           </p>
           <div className="mt-4 space-y-3">
             <FormError message={error} />
