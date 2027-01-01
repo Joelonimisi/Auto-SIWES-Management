@@ -130,18 +130,33 @@ function StudentProfileForm() {
           onSubmit={(event) => void handleSubmit(event)}
           className="max-w-2xl rounded-xl border border-neutral-200 bg-white p-6"
         >
-          <p className="text-sm text-neutral-600">
-            Profile completeness:{" "}
-            <strong className="font-semibold text-emerald-800">{percent}%</strong>{" "}
-            (documents count too —{" "}
-            <Link
-              href="/dashboard/documents"
-              className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-900"
-            >
-              open your document vault
-            </Link>
-            )
-          </p>
+          {percent >= 100 ? (
+            <p className="text-sm text-neutral-600">
+              Profile completeness:{" "}
+              <strong className="font-semibold text-emerald-800">100%</strong> — complete.
+              You&apos;re ready to{" "}
+              <Link
+                href="/placements"
+                className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-900"
+              >
+                browse placements and apply
+              </Link>
+              .
+            </p>
+          ) : (
+            <p className="text-sm text-neutral-600">
+              Profile completeness:{" "}
+              <strong className="font-semibold text-emerald-800">{percent}%</strong>{" "}
+              (documents count too —{" "}
+              <Link
+                href="/dashboard/documents"
+                className="font-semibold text-emerald-800 underline underline-offset-2 hover:text-emerald-900"
+              >
+                open your document vault
+              </Link>
+              )
+            </p>
+          )}
           <div className="mt-4 space-y-3">
             <FormError message={error} />
             <FormNotice message={notice} />
